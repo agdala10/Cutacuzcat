@@ -1,0 +1,30 @@
+app-id: org.agdala.Cutacuscat
+runtime: org.gnome.Platform
+runtime-version: '46'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: cutacuscat
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --filesystem=xdg-download
+  - --talk-name=org.freedesktop.FileManager1
+modules:
+  - name: cutacuscat
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/cutacuscat/cargo
+    build-commands:
+      - cargo --offline build --release --verbose || cargo build --release --verbose
+      - install -Dm755 target/release/cutacuscat /app/bin/cutacuscat
+      - install -Dm644 assets/logo.png /app/share/icons/hicolor/256x256/apps/org.agdala.Cutacuscat.png
+      - install -Dm644 packaging/linux/cutacuscat.desktop /app/share/applications/org.agdala.Cutacuscat.desktop
+    sources:
+      - type: dir
+        path: ../..

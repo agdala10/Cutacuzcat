@@ -1,0 +1,6 @@
+/target
+/dist/*.deb
+/dist/*.tar.gz
+/dist/*.flatpak
+/tmp
+*.log

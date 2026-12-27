@@ -1,0 +1,18 @@
+[package]
+name = "cutacuscat-windows"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+wry = "0.47"
+tao = "0.30"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "5"
+urlencoding = "2"
+open = "5"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1

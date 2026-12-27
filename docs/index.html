@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cutacuzcat Browser — Nuevo, ligero y seguro</title>
+  <meta name="description" content="Cutacuzcat es un navegador web nuevo, independiente y seguro. No es Chrome, Firefox ni Opera. Gasta poca RAM, tiene gráfico de cookies/historial y notas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <header class="topbar">
+    <div class="brand">
+      <img src="images/logo.png" alt="Logo Cutacuzcat" class="brand-logo">
+      <span>Cutacuzcat</span>
+    </div>
+    <nav>
+      <a href="#features">Funciones</a>
+      <a href="#capturas">Capturas</a>
+      <a href="#descargas">Descargas</a>
+      <a href="#docs">Docs</a>
+      <a class="btn small" href="https://github.com/agdala/Cutacuzcat/releases">Descargar</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Nuevo • Independiente • Seguro</p>
+        <h1>El navegador que <span class="glow">no es como los demás</span>.</h1>
+        <p class="lead">
+          <strong>Cutacuzcat</strong> es un navegador web nuevo y diferente. No tiene nada que ver con
+          Chrome, Firefox, Opera ni con Chromium. Fue creado desde cero para ser liviano, seguro,
+          moderno y consumir poca RAM.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#descargas">Descargar</a>
+          <a class="btn ghost" href="https://github.com/agdala/Cutacuzcat">Ver en GitHub</a>
+        </div>
+        <div class="badges">
+          <span>🛡️ Seguro</span>
+          <span>⚡ Poca RAM</span>
+          <span>🗒️ Notas</span>
+          <span>🕸️ Gráfico de historial</span>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="fire-glow"></div>
+        <img src="images/Cutacuscat.png" alt="Cutacuzcat Browser" class="hero-image">
+      </div>
+    </section>
+
+    <section class="trust">
+      <div class="trust-card">
+        <h3>Sin Chrome</h3>
+        <p>No usa Chromium ni motores de Google.</p>
+      </div>
+      <div class="trust-card">
+        <h3>Sin Firefox</h3>
+        <p>No depende de Mozilla ni de Opera.</p>
+      </div>
+      <div class="trust-card">
+        <h3>Tu equipo respira</h3>
+        <p>Diseñado para gastar poca memoria y correr fluido.</p>
+      </div>
+      <div class="trust-card">
+        <h3>Privacidad local</h3>
+        <p>Tus datos se guardan localmente en tu equipo.</p>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Funciones</p>
+        <h2>Todo lo que necesitas, sin peso extra.</h2>
+        <p>Cutacuzcat combina simplicidad, seguridad y funciones inteligentes.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="icon">🔒</div>
+          <h3>Seguridad real</h3>
+          <p>Sandbox de WebKit, permisos sensibles denegados, sin WebGL/WebAudio/media stream y solo esquemas seguros.</p>
+        </article>
+        <article class="card">
+          <div class="icon">🕸️</div>
+          <h3>Gráfico de cookies/historial</h3>
+          <p>Visualiza los sitios navegados por día, semana o mes en un mapa de nodos. Clic para ver páginas, doble clic para abrir.</p>
+        </article>
+        <article class="card">
+          <div class="icon">🗒️</div>
+          <h3>Notas integradas</h3>
+          <p>Guarda notas e instrucciones relacionadas con cualquier sitio o de uso general, sin instalar nada.</p>
+        </article>
+        <article class="card">
+          <div class="icon">⚡</div>
+          <h3>Poca RAM</h3>
+          <p>Cache limitada, interfaz ligera y motor configurado para consumir menos recursos.</p>
+        </article>
+        <article class="card">
+          <div class="icon">🧩</div>
+          <h3>Perfiles y privacidad</h3>
+          <p>Perfiles separados, ventana privada, borrado de cookies/historial y bloqueador de anuncios opcional.</p>
+        </article>
+        <article class="card">
+          <div class="icon">🎨</div>
+          <h3>Interfaz moderna</h3>
+          <p>Tema azul oscuro elegante, pestañas claras, modo adaptable (escritorio/tablet/móvil) y menú completo.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="capturas" class="section alt">
+      <div class="section-head">
+        <p class="eyebrow">Capturas</p>
+        <h2>Así se ve Cutacuzcat.</h2>
+      </div>
+      <div class="shots">
+        <figure class="shot">
+          <img src="images/pestañas.png" alt="Pestañas de Cutacuzcat">
+          <figcaption>Pestañas e interfaz liviana.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/note.png" alt="Notas de Cutacuzcat">
+          <figcaption>Notas para guardar ideas e instrucciones.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/cookies graficos.png" alt="Gráfico de historial y cookies">
+          <figcaption>Gráfico visual de historial por día/semana/mes.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="descargas" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Descargas</p>
+        <h2>Instala Cutacuzcat en tu sistema.</h2>
+      </div>
+      <div class="downloads">
+        <div class="download-card">
+          <h3>Debian / Ubuntu / Mint</h3>
+          <p>Paquete <code>.deb</code></p>
+          <pre><code>sudo apt install ./cutacuscat_0.1.0_amd64.deb</code></pre>
+        </div>
+        <div class="download-card">
+          <h3>Linux genérico</h3>
+          <p>Tarball <code>.tar.gz</code></p>
+          <pre><code>tar -xzf cutacuscat-0.1.0-linux-x86_64.tar.gz
+cd cutacuscat-0.1.0-linux-x86_64
+./install.sh</code></pre>
+        </div>
+        <div class="download-card">
+          <h3>Flatpak</h3>
+          <p>Bundle/instalación local</p>
+          <pre><code>flatpak install --user ./cutacuscat.flatpak
+flatpak run org.agdala.Cutacuscat</code></pre>
+        </div>
+        <div class="download-card">
+          <h3>Fedora / openSUSE / RHEL</h3>
+          <p>Empaquetado RPM</p>
+          <pre><code>./packaging/linux/build-rpm.sh</code></pre>
+        </div>
+      </div>
+      <p class="center muted">Ver todos los archivos en <a href="https://github.com/agdala/Cutacuzcat/releases">GitHub Releases</a>.</p>
+    </section>
+
+    <section id="docs" class="section alt">
+      <div class="section-head">
+        <p class="eyebrow">Documentación</p>
+        <h2>Aprende a usar Cutacuzcat.</h2>
+      </div>
+      <div class="grid docs-grid">
+        <a class="card link-card" href="https://github.com/agdala/Cutacuzcat/blob/main/docs/USO.md">
+          <h3>Guía de uso</h3>
+          <p>Pestañas, notas, gráfico, ajustes y privacidad.</p>
+        </a>
+        <a class="card link-card" href="https://github.com/agdala/Cutacuzcat/blob/main/docs/ARQUITECTURA.md">
+          <h3>Arquitectura</h3>
+          <p>Cómo está construido Cutacuzcat por dentro.</p>
+        </a>
+        <a class="card link-card" href="https://github.com/agdala/Cutacuzcat/blob/main/packaging/README-PACKAGING.md">
+          <h3>Empaquetado</h3>
+          <p>Deb, RPM, Flatpak y Windows.</p>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong>Cutacuzcat</strong>
+      <p>Diseñado por Agdala — El Salvador, 2026 🇸🇻</p>
+      <p>Comentarios: <a href="mailto:agdala.sv@gmail.com">agdala.sv@gmail.com</a></p>
+    </div>
+    <div class="footer-right">
+      <p>Navegador nuevo, independiente y seguro.</p>
+      <p class="muted">No afiliado con Chrome, Firefox ni Opera.</p>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

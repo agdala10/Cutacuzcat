@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Cutacuscat
+Comment=Navegador web liviano y seguro
+Exec=cutacuscat
+Icon=cutacuscat
+Terminal=false
+Type=Application
+Categories=Network;WebBrowser;
+StartupNotify=true
