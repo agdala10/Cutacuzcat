@@ -1,21 +1,47 @@
-# Cutacuscat Windows (port)
+# Cutacuzcat para Windows 10/11
 
-Port separado para Windows 10/11 usando **WebView2 + wry/tao** (Rust).
+Port Windows de **Cutacuzcat** (WebView2 + Rust/wry).
 
-> Nota: esta es una base/port de Windows. La versión completa con todas las funciones GTK (perfiles, pestañas GTK, notas, gráfico, etc.) está en `../navegador_rust` (Linux/GTK).
+Cutacuzcat es un navegador nuevo, independiente y seguro. No es Chrome, Firefox ni Opera.
+Diseñado por Agdala (2026, El Salvador).
 
-## Compilar en Windows 10/11
-1. Instalar Rust para Windows (`x86_64-pc-windows-msvc` recomendado): https://rustup.rs/
-2. Instalar Microsoft Edge WebView2 Runtime (normalmente ya viene en Windows 10/11).
-3. En PowerShell:
+## Requisitos
+- Windows 10 o 11 (64-bit)
+- WebView2 Runtime (normalmente ya instalado)
+- Rust (para compilar): https://rustup.rs
 
+## Compilar (EXE)
+PowerShell:
 ```powershell
-cd cutacuscat-windows
-cargo build --release
+.\build-windows.ps1
+```
+o CMD:
+```bat
+build-installer.bat
 ```
 
-Resultado: `target\release\cutacuscat-windows.exe`
+Resultado: `dist\Cutacuzcat.exe`
 
-## Notas
-- Usa WebView2 (motor de Edge) en Windows.
-- Config local: `%APPDATA%\cutacuscat\config-windows.json`
+## Crear instalador (Setup .exe)
+1. Compilar el binario (`build-windows.ps1`).
+2. Instalar NSIS: https://nsis.sourceforge.io/
+3. Ejecutar:
+```bat
+"C:\Program Files (x86)\NSIS\makensis.exe" installer.nsi
+```
+Resultado: `dist\Cutacuzcat-Setup-0.1.0.exe`
+
+## Funciones incluidas
+- Navegación con barra de URL/búsqueda
+- Pestañas (estado)
+- Marcadores
+- Historial
+- Perfiles
+- Notas
+- Gráfico de cookies/historial (día/sitio)
+- Ajustes: inicio, buscador, bloqueador, privacidad
+- Modo adaptable escritorio/tablet/smartphone
+- Acerca de
+
+## Configuración local
+`%APPDATA%\cutacuscat\config-windows.json`
