@@ -5,15 +5,15 @@ source ~/.cargo/env 2>/dev/null || true
 cargo build --release
 VER=0.1.0
 ARCH=$(dpkg --print-architecture)
-PKGDIR=/tmp/cutacuscat_${VER}_${ARCH}
+PKGDIR=/tmp/cutacuzcat_${VER}_${ARCH}
 rm -rf "$PKGDIR"
-mkdir -p "$PKGDIR/DEBIAN" "$PKGDIR/usr/bin" "$PKGDIR/usr/share/applications" "$PKGDIR/usr/share/icons/hicolor/256x256/apps" "$PKGDIR/usr/share/doc/cutacuscat"
-cp target/release/cutacuscat "$PKGDIR/usr/bin/"
-cp assets/logo.png "$PKGDIR/usr/share/icons/hicolor/256x256/apps/cutacuscat.png"
-cp README.md "$PKGDIR/usr/share/doc/cutacuscat/" || true
-cp packaging/linux/cutacuscat.desktop "$PKGDIR/usr/share/applications/cutacuscat.desktop"
+mkdir -p "$PKGDIR/DEBIAN" "$PKGDIR/usr/bin" "$PKGDIR/usr/share/applications" "$PKGDIR/usr/share/icons/hicolor/256x256/apps" "$PKGDIR/usr/share/doc/cutacuzcat"
+cp target/release/cutacuzcat "$PKGDIR/usr/bin/"
+cp assets/logo.png "$PKGDIR/usr/share/icons/hicolor/256x256/apps/cutacuzcat.png"
+cp README.md "$PKGDIR/usr/share/doc/cutacuzcat/" || true
+cp packaging/linux/cutacuzcat.desktop "$PKGDIR/usr/share/applications/cutacuzcat.desktop"
 cat > "$PKGDIR/DEBIAN/control" << CTRL
-Package: cutacuscat
+Package: cutacuzcat
 Version: ${VER}
 Section: web
 Priority: optional
@@ -21,9 +21,9 @@ Architecture: ${ARCH}
 Maintainer: Agdala <agdala.sv@gmail.com>
 Depends: libgtk-3-0, libwebkit2gtk-4.1-0, libc6
 Description: Navegador web liviano y seguro (Rust/GTK/WebKitGTK)
- Cutacuscat es un navegador web liviano diseñado por Agdala (2026).
+ Cutacuzcat es un navegador web liviano diseñado por Agdala (2026).
 CTRL
-chmod 755 "$PKGDIR/usr/bin/cutacuscat"
+chmod 755 "$PKGDIR/usr/bin/cutacuzcat"
 mkdir -p dist
-dpkg-deb --build "$PKGDIR" "dist/cutacuscat_${VER}_${ARCH}.deb"
-echo "DEB listo: dist/cutacuscat_${VER}_${ARCH}.deb"
+dpkg-deb --build "$PKGDIR" "dist/cutacuzcat_${VER}_${ARCH}.deb"
+echo "DEB listo: dist/cutacuzcat_${VER}_${ARCH}.deb"

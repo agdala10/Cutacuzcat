@@ -922,7 +922,7 @@ pub fn show_info(parent: &Window, title: &str, text: &str) {
 
 pub fn open_about_dialog(window: &Window) {
     let dialog = Dialog::new();
-    dialog.set_title("Acerca de Cutacuscat");
+    dialog.set_title("Acerca de Cutacuzcat");
     dialog.set_transient_for(Some(window));
     dialog.set_modal(true);
     dialog.set_default_size(420, -1);
@@ -939,7 +939,7 @@ pub fn open_about_dialog(window: &Window) {
     image.set_halign(Align::Center);
     area.pack_start(&image, false, false, 0);
 
-    let name = Label::new(Some("Cutacuscat"));
+    let name = Label::new(Some("Cutacuzcat"));
     name.set_halign(Align::Center);
     style_class(&name, "settings-heading");
     area.pack_start(&name, false, false, 0);
@@ -1211,7 +1211,7 @@ pub fn open_addons_dialog(shared: &SharedRef, window: &Window) {
     area.set_spacing(8);
     area.set_border_width(12);
 
-    let info = Label::new(Some("Compatibilidad de complementos: Cutacuscat usa WebKitGTK. Las extensiones de Chrome/Firefox (WebExtensions) no son compatibles de forma nativa. Aquí puedes instalar complementos tipo user-script (.js) o user-style (.css) y activarlos/desactivarlos (modo compatible básico)."));
+    let info = Label::new(Some("Compatibilidad de complementos: Cutacuzcat usa WebKitGTK. Las extensiones de Chrome/Firefox (WebExtensions) no son compatibles de forma nativa. Aquí puedes instalar complementos tipo user-script (.js) o user-style (.css) y activarlos/desactivarlos (modo compatible básico)."));
     info.set_halign(Align::Start);
     info.set_xalign(0.0);
     info.set_line_wrap(true);

@@ -191,7 +191,7 @@ pub struct DownloadEntry {
 }
 
 fn default_home() -> String {
-    "https://www.rust-lang.org/".to_string()
+    "https://agdala10.github.io/Cutacuzcat/".to_string()
 }
 
 fn default_true() -> bool {
@@ -233,7 +233,7 @@ impl Default for SavedData {
                     bookmarks: vec![
                         Bookmark {
                             name: "Rust".into(),
-                            url: "https://www.rust-lang.org/".into(),
+                            url: "https://agdala10.github.io/Cutacuzcat/".into(),
                         },
                         Bookmark {
                             name: "GitHub".into(),
@@ -275,7 +275,7 @@ impl Default for SavedData {
             javascript_enabled: true,
             history: Vec::new(),
             search_engine: SearchEngine::DuckDuckGo,
-            ad_blocker: false,
+            ad_blocker: true,
             form_autofill: true,
             password_manager: true,
             notes: Vec::new(),
@@ -309,7 +309,7 @@ pub fn load_saved() -> SavedData {
     if data.active_profile >= data.profiles.len() {
         data.active_profile = 0;
     }
-    if data.home_page.trim().is_empty() {
+    if data.home_page.trim().is_empty() || data.home_page == "https://www.rust-lang.org/" {
         data.home_page = default_home();
     }
     data
@@ -405,6 +405,7 @@ pub struct Ui {
     pub find_prev_button: Button,
     pub find_next_button: Button,
     pub find_close_button: Button,
+    pub download_indicator: gtk::DrawingArea,
 }
 
 pub struct Tab {

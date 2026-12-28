@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 mkdir -p dist
 flatpak-builder --force-clean --user --install-deps-from=flathub \
-  /tmp/cutacuscat-flatpak-build packaging/flatpak/org.agdala.Cutacuscat.yml
-flatpak build-export /tmp/cutacuscat-flatpak-repo /tmp/cutacuscat-flatpak-build
-flatpak build-bundle /tmp/cutacuscat-flatpak-repo dist/cutacuscat.flatpak org.agdala.Cutacuscat
-echo "Flatpak listo: dist/cutacuscat.flatpak"
+  /tmp/cutacuzcat-flatpak-build packaging/flatpak/org.agdala.Cutacuzcat.yml
+flatpak build-export /tmp/cutacuzcat-flatpak-repo /tmp/cutacuzcat-flatpak-build
+flatpak build-bundle /tmp/cutacuzcat-flatpak-repo dist/cutacuzcat.flatpak org.agdala.Cutacuzcat
+echo "Flatpak listo: dist/cutacuzcat.flatpak"

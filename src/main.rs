@@ -32,7 +32,7 @@ const SPLASH_RADIUS: f64 = 28.0;
 
 fn main() {
     if let Err(error) = run() {
-        eprintln!("Error al iniciar Cutacuscat: {error}");
+        eprintln!("Error al iniciar Cutacuzcat: {error}");
         std::process::exit(1);
     }
 }
@@ -113,6 +113,117 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 // Creacion de ventanas (normal o privada)
 // ---------------------------------------------------------------------------
 
+
+fn setup_download_indicator(state: &Rc<RefCell<BrowserWindow>>, indicator: &DrawingArea) {
+    indicator.add_events(gdk::EventMask::BUTTON_PRESS_MASK);
+    indicator.set_has_window(true);
+    let st_click = state.clone();
+    indicator.connect_button_press_event(move |_, _| {
+        let (shared, window) = {
+            let s = st_click.borrow();
+            (s.shared.clone(), s.window.clone())
+        };
+        if let Some(window) = window {
+            crate::dialogs::open_downloads_dialog(&shared, &window);
+        }
+        glib::Propagation::Stop
+    });
+
+    let st = state.clone();
+    let ind = indicator.clone();
+    indicator.connect_draw(move |_, cr| {
+        let (fraction, active, done, failed) = {
+            let s = st.borrow();
+            let shared = s.shared.borrow();
+            if let Some(entry) = shared.downloads.iter().rev().find(|d| d.status == DownloadStatus::Active || d.status == DownloadStatus::Finished || matches!(d.status, DownloadStatus::Failed(_))) {
+                let total = entry.total.max(1);
+                let frac = if entry.total > 0 { (entry.received as f64 / total as f64).clamp(0.0, 1.0) } else { 0.0 };
+                let active = entry.status == DownloadStatus::Active;
+                let done = entry.status == DownloadStatus::Finished;
+                let failed = matches!(entry.status, DownloadStatus::Failed(_));
+                (frac, active, done, failed)
+            } else {
+                (0.0, false, false, false)
+            }
+        };
+
+        let w = ind.allocated_width() as f64;
+        let h = ind.allocated_height() as f64;
+        let cx = w / 2.0;
+        let cy = h / 2.0;
+        let r = (w.min(h) / 2.0) - 3.0;
+
+        // background ring
+        cr.set_line_width(3.0);
+        cr.set_source_rgba(0.6, 0.7, 0.6, 0.25);
+        cr.arc(cx, cy, r, 0.0, std::f64::consts::PI * 2.0);
+        let _ = cr.stroke();
+
+        // progress ring
+        let color = if failed { (0.9, 0.3, 0.3, 1.0) } else { (0.55, 0.95, 0.55, 1.0) }; // light green
+        cr.set_source_rgba(color.0, color.1, color.2, color.3);
+        cr.set_line_width(3.2);
+        let start = -std::f64::consts::PI / 2.0;
+        let end = start + (std::f64::consts::PI * 2.0 * if done { 1.0 } else { fraction });
+        if done || fraction > 0.0 || active {
+            cr.arc(cx, cy, r, start, end.max(start + 0.01));
+            let _ = cr.stroke();
+        }
+
+        // download arrow icon in middle
+        cr.set_source_rgba(color.0, color.1, color.2, 1.0);
+        cr.set_line_width(1.8);
+        // arrow shaft
+        cr.move_to(cx, cy - 6.0);
+        cr.line_to(cx, cy + 4.0);
+        let _ = cr.stroke();
+        // arrow head
+        cr.move_to(cx - 4.0, cy + 1.0);
+        cr.line_to(cx, cy + 5.5);
+        cr.line_to(cx + 4.0, cy + 1.0);
+        let _ = cr.stroke();
+        // tray
+        cr.move_to(cx - 5.0, cy + 7.0);
+        cr.line_to(cx + 5.0, cy + 7.0);
+        let _ = cr.stroke();
+
+        // percent text small (only when active)
+        if active && fraction > 0.0 {
+            cr.set_font_size(7.0);
+            let pct = format!("{}%", (fraction * 100.0).round() as i32);
+            let ext = cr.text_extents(&pct).unwrap();
+            cr.move_to(cx - ext.width() / 2.0, cy + 1.0);
+            let _ = cr.show_text(&pct);
+        }
+
+        // hide when nothing relevant? we keep visible but subtle
+        let _ = (active, done, failed);
+        glib::Propagation::Proceed
+    });
+
+    // periodic refresh
+    let st2 = state.clone();
+    let ind2 = indicator.clone();
+    glib::timeout_add_local(Duration::from_millis(500), move || {
+        let (has, active) = {
+            let s = st2.borrow();
+            let shared = s.shared.borrow();
+            let has = !shared.downloads.is_empty();
+            let active = shared.downloads.iter().any(|d| d.status == DownloadStatus::Active);
+            (has, active)
+        };
+        ind2.set_visible(has);
+        if has {
+            ind2.queue_draw();
+            if active {
+                ind2.set_tooltip_text(Some("Descargando..."));
+            } else {
+                ind2.set_tooltip_text(Some("Descargas completadas"));
+            }
+        }
+        glib::ControlFlow::Continue
+    });
+}
 pub(crate) fn create_browser_window(
     shared: &SharedRef,
     is_private: bool,
@@ -136,9 +247,9 @@ pub(crate) fn create_browser_window(
 
     let window = Window::new(WindowType::Toplevel);
     window.set_title(if is_private {
-        "Ventana privada — Cutacuscat"
+        "Ventana privada — Cutacuzcat"
     } else {
-        "Cutacuscat Browser"
+        "Cutacuzcat Browser"
     });
     window.set_default_size(1240, 740);
     window.set_size_request(880, 560);
@@ -166,9 +277,9 @@ pub(crate) fn create_browser_window(
     let logo_small = logo_pixbuf.scale_simple(28, 28, InterpType::Bilinear);
     let logo_image = Image::from_pixbuf(logo_small.as_ref());
     let brand = Label::new(Some(if is_private {
-        "Cutacuscat · Privada"
+        "Cutacuzcat · Privada"
     } else {
-        "Cutacuscat"
+        "Cutacuzcat"
     }));
     style_class(&brand, "brand");
 
@@ -199,6 +310,10 @@ pub(crate) fn create_browser_window(
     );
     let settings_button = icon_button("preferences-system-symbolic", "Configuracion");
     let hamburger_button = icon_button("open-menu-symbolic", "Menu");
+    let download_indicator = DrawingArea::new();
+    download_indicator.set_size_request(34, 34);
+    download_indicator.set_tooltip_text(Some("Descargas"));
+    download_indicator.set_visible(false);
 
     let toolbar = GtkBox::new(Orientation::Horizontal, 6);
     style_class(&toolbar, "toolbar");
@@ -219,6 +334,7 @@ pub(crate) fn create_browser_window(
     toolbar.pack_start(&theme_button, false, false, 0);
     toolbar.pack_start(&admin_button, false, false, 0);
     toolbar.pack_start(&settings_button, false, false, 0);
+    toolbar.pack_start(&download_indicator, false, false, 0);
     toolbar.pack_start(&hamburger_button, false, false, 0);
 
     // --- Barra de marcadores ---
@@ -326,11 +442,14 @@ pub(crate) fn create_browser_window(
         find_prev_button,
         find_next_button,
         find_close_button,
+        download_indicator: download_indicator.clone(),
     };
     {
         let mut s = state.borrow_mut();
         s.ui = Some(ui.clone());
     }
+
+    setup_download_indicator(&state, &ui.download_indicator);
 
     {
         let mut s = shared.borrow_mut();

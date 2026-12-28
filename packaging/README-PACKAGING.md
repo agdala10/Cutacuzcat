@@ -1,8 +1,8 @@
-# Empaquetado de Cutacuscat
+# Empaquetado de Cutacuzcat
 
 ## Generado en este entorno
-- `dist/cutacuscat_0.1.0_amd64.deb` (Debian/Ubuntu/Linux Mint)
-- `dist/cutacuscat-0.1.0-linux-x86_64.tar.gz` (Linux genérico)
+- `dist/cutacuzcat_0.1.0_amd64.deb` (Debian/Ubuntu/Linux Mint)
+- `dist/cutacuzcat-0.1.0-linux-x86_64.tar.gz` (Linux genérico)
 
 ## Debian / Ubuntu / Linux Mint (.deb)
 ```bash
@@ -10,7 +10,7 @@
 ```
 Instalar:
 ```bash
-sudo apt install ./dist/cutacuscat_0.1.0_amd64.deb
+sudo apt install ./dist/cutacuzcat_0.1.0_amd64.deb
 ```
 
 ## Fedora / openSUSE / RHEL (.rpm)

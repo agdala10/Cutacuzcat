@@ -592,14 +592,14 @@ fn compose_title(title: &str, is_private: bool) -> String {
     let title = title.trim();
     if title.is_empty() {
         if is_private {
-            "Ventana privada — Cutacuscat".to_string()
+            "Ventana privada — Cutacuzcat".to_string()
         } else {
-            "Cutacuscat Browser".to_string()
+            "Cutacuzcat Browser".to_string()
         }
     } else if is_private {
-        format!("{title} — Cutacuscat (Privada)")
+        format!("{title} — Cutacuzcat (Privada)")
     } else {
-        format!("{title} — Cutacuscat")
+        format!("{title} — Cutacuzcat")
     }
 }
 

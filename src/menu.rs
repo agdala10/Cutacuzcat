@@ -306,7 +306,7 @@ pub fn build_main_menu(state: &Rc<RefCell<BrowserWindow>>) -> Menu {
 
     // --- Acerca de ---
     {
-        let item = menu_item("help-about-symbolic", "Acerca de Cutacuscat", None);
+        let item = menu_item("help-about-symbolic", "Acerca de Cutacuzcat", None);
         let st = state.clone();
         item.connect_activate(move |_| {
             let window = { st.borrow().window.clone() };

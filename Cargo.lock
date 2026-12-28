@@ -71,7 +71,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "cutacuscat"
+name = "cutacuzcat"
 version = "0.1.0"
 dependencies = [
  "gtk",

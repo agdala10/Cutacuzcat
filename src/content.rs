@@ -286,7 +286,7 @@ const BLOCKER_JS: &str = r##"
     var OrigWS = window.WebSocket;
     if (OrigWS) {
       window.WebSocket = function (url, protocols) {
-        if (urlBlocked(url)) throw new Error('blocked by Cutacuscat');
+        if (urlBlocked(url)) throw new Error('blocked by Cutacuzcat');
         return protocols !== undefined ? new OrigWS(url, protocols) : new OrigWS(url);
       };
       window.WebSocket.prototype = OrigWS.prototype;
@@ -300,7 +300,7 @@ const BLOCKER_JS: &str = r##"
     var OrigES = window.EventSource;
     if (OrigES) {
       window.EventSource = function (url, config) {
-        if (urlBlocked(url)) throw new Error('blocked by Cutacuscat');
+        if (urlBlocked(url)) throw new Error('blocked by Cutacuzcat');
         return new OrigES(url, config);
       };
       window.EventSource.prototype = OrigES.prototype;
@@ -437,18 +437,34 @@ const BLOCKED_DOMAINS: &[&str] = &[
     "tpc.googlesyndication.com", "securepubads.g.doubleclick.net", "pixel.facebook.com",
 ];
 
+const BLOCKED_PATH_KEYWORDS: &[&str] = &[
+    "/ads/", "/adserver", "/adclick", "/bannerad", "/sponsored", "/doubleclick/",
+    "/pagead/", "/googlesyndication", "/googleads", "/adsystem", "/popunder", "/popupad",
+    "/adframe", "/getad", "/tracking_pixel", "pixel.gif", "/beacon?",
+];
+
 pub fn is_blocked_ad_url(url: &str) -> bool {
     let lower = url.to_ascii_lowercase();
     let host = host_from_url(&lower);
-    if host.is_empty() {
-        return false;
-    }
-    for domain in BLOCKED_DOMAINS {
-        if domain.contains('/') {
-            if lower.contains(domain) {
+    if !host.is_empty() {
+        for domain in BLOCKED_DOMAINS {
+            if domain.contains('/') {
+                if lower.contains(domain) {
+                    return true;
+                }
+            } else if host == *domain || host.ends_with(&format!(".{domain}")) {
                 return true;
             }
-        } else if host == *domain || host.ends_with(&format!(".{domain}")) {
+        }
+        let host_keywords = ["adserver", "adservice", "adsystem", "adtracker", "tracker.", "tracking.", "analytics.", "telemetry.", "pixel."];
+        for kw in host_keywords {
+            if host.contains(kw) {
+                return true;
+            }
+        }
+    }
+    for kw in BLOCKED_PATH_KEYWORDS {
+        if lower.contains(kw) {
             return true;
         }
     }

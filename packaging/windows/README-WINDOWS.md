@@ -1,4 +1,4 @@
-# Cutacuscat en Windows 10/11
+# Cutacuzcat en Windows 10/11
 
 WebKitGTK/GTK3 en Windows se compila mejor con **MSYS2 (MINGW64)**.
 
@@ -19,14 +19,14 @@ cd /c/ruta/a/navegador_rust
 cargo build --release
 ```
 
-Resultado: `target/release/cutacuscat.exe`
+Resultado: `target/release/cutacuzcat.exe`
 
 ## ZIP portable
-Copiar `cutacuscat.exe` y las DLLs requeridas desde `C:\msys64\mingw64\bin`.
+Copiar `cutacuzcat.exe` y las DLLs requeridas desde `C:\msys64\mingw64\bin`.
 Puedes ver dependencias con:
 
 ```bash
-ldd target/release/cutacuscat.exe | grep /mingw64/bin
+ldd target/release/cutacuzcat.exe | grep /mingw64/bin
 ```
 
 ## Nota
