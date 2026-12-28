@@ -1,15 +1,15 @@
-Name:           cutacuscat
+Name:           cutacuzcat
 Version:        0.1.0
 Release:        1%{?dist}
 Summary:        Navegador web liviano y seguro (Rust/GTK/WebKitGTK)
 License:        MIT
-URL:            https://example.local/cutacuscat
+URL:            https://example.local/cutacuzcat
 Source0:        %{name}-%{version}.tar.gz
 BuildRequires:  rust cargo gtk3-devel webkit2gtk4.1-devel
 Requires:       gtk3 webkit2gtk4.1
 
 %description
-Cutacuscat es un navegador web liviano diseñado por Agdala (2026).
+Cutacuzcat es un navegador web liviano diseñado por Agdala (2026).
 Incluye pestañas, perfiles, marcadores, bloqueador de anuncios,
 notas, historial gráfico y herramientas de privacidad.
 
@@ -20,14 +20,14 @@ notas, historial gráfico y herramientas de privacidad.
 cargo build --release
 
 %install
-install -Dm755 target/release/cutacuscat %{buildroot}%{_bindir}/cutacuscat
-install -Dm644 assets/logo.png %{buildroot}%{_datadir}/icons/hicolor/256x256/apps/cutacuscat.png
-install -Dm644 packaging/linux/cutacuscat.desktop %{buildroot}%{_datadir}/applications/cutacuscat.desktop
+install -Dm755 target/release/cutacuzcat %{buildroot}%{_bindir}/cutacuzcat
+install -Dm644 assets/logo.png %{buildroot}%{_datadir}/icons/hicolor/256x256/apps/cutacuzcat.png
+install -Dm644 packaging/linux/cutacuzcat.desktop %{buildroot}%{_datadir}/applications/cutacuzcat.desktop
 
 %files
-%{_bindir}/cutacuscat
-%{_datadir}/icons/hicolor/256x256/apps/cutacuscat.png
-%{_datadir}/applications/cutacuscat.desktop
+%{_bindir}/cutacuzcat
+%{_datadir}/icons/hicolor/256x256/apps/cutacuzcat.png
+%{_datadir}/applications/cutacuzcat.desktop
 
 %changelog
 * Sat Dec 27 2026 Agdala <agdala.sv@gmail.com> - 0.1.0-1
