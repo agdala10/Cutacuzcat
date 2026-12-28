@@ -406,6 +406,7 @@ pub struct Ui {
     pub find_next_button: Button,
     pub find_close_button: Button,
     pub download_indicator: gtk::DrawingArea,
+    pub addons_button: Button,
 }
 
 pub struct Tab {

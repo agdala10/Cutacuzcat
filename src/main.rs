@@ -114,6 +114,36 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 // ---------------------------------------------------------------------------
 
 
+fn setup_addons_indicator(state: &Rc<RefCell<BrowserWindow>>, button: &Button) {
+    let st_click = state.clone();
+    let btn = button.clone();
+    button.connect_clicked(move |_| {
+        let (shared, window) = {
+            let s = st_click.borrow();
+            (s.shared.clone(), s.window.clone())
+        };
+        if let Some(window) = window {
+            crate::dialogs::open_addons_dialog(&shared, &window);
+        }
+    });
+
+    let st2 = state.clone();
+    let btn2 = btn.clone();
+    glib::timeout_add_local(Duration::from_millis(1000), move || {
+        let (count, names) = {
+            let s = st2.borrow();
+            let shared = s.shared.borrow();
+            let enabled: Vec<String> = shared.addons.iter().filter(|a| a.enabled).map(|a| a.name.clone()).collect();
+            (enabled.len(), enabled)
+        };
+        btn2.set_visible(count > 0);
+        if count > 0 {
+            btn2.set_tooltip_text(Some(&format!("Complementos activos ({}): {}", count, names.join(", "))));
+        }
+        glib::ControlFlow::Continue
+    });
+}
+
 fn setup_download_indicator(state: &Rc<RefCell<BrowserWindow>>, indicator: &DrawingArea) {
     indicator.add_events(gdk::EventMask::BUTTON_PRESS_MASK);
     indicator.set_has_window(true);
@@ -324,6 +354,8 @@ pub(crate) fn create_browser_window(
     );
     let settings_button = icon_button("preferences-system-symbolic", "Configuracion");
     let hamburger_button = icon_button("open-menu-symbolic", "Menu");
+    let addons_button = icon_button("application-x-addon-symbolic", "Complementos");
+    addons_button.set_visible(false);
     let download_indicator = DrawingArea::new();
     download_indicator.set_size_request(34, 34);
     download_indicator.set_tooltip_text(Some("Descargas"));
@@ -348,6 +380,7 @@ pub(crate) fn create_browser_window(
     toolbar.pack_start(&theme_button, false, false, 0);
     toolbar.pack_start(&admin_button, false, false, 0);
     toolbar.pack_start(&settings_button, false, false, 0);
+    toolbar.pack_start(&addons_button, false, false, 0);
     toolbar.pack_start(&download_indicator, false, false, 0);
     toolbar.pack_start(&hamburger_button, false, false, 0);
 
@@ -457,6 +490,7 @@ pub(crate) fn create_browser_window(
         find_next_button,
         find_close_button,
         download_indicator: download_indicator.clone(),
+        addons_button: addons_button.clone(),
     };
     {
         let mut s = state.borrow_mut();
@@ -464,6 +498,7 @@ pub(crate) fn create_browser_window(
     }
 
     setup_download_indicator(&state, &ui.download_indicator);
+    setup_addons_indicator(&state, &ui.addons_button);
 
     {
         let mut s = shared.borrow_mut();

@@ -656,6 +656,32 @@ pub fn apply_content_scripts(manager: &UserContentManager, shared: &Shared) {
         );
         manager.add_style_sheet(&css);
     }
+
+    // Complementos de usuario (scripts/estilos). Compatibilidad básica.
+    for addon in &shared.addons {
+        if !addon.enabled { continue; }
+        let source = addon.source.trim();
+        if source.is_empty() { continue; }
+        if addon.kind == "userstyle" {
+            let css = UserStyleSheet::new(
+                source,
+                UserContentInjectedFrames::AllFrames,
+                UserStyleLevel::User,
+                &[],
+                &[],
+            );
+            manager.add_style_sheet(&css);
+        } else {
+            let script = UserScript::new(
+                source,
+                UserContentInjectedFrames::AllFrames,
+                UserScriptInjectionTime::End,
+                &[],
+                &[],
+            );
+            manager.add_script(&script);
+        }
+    }
 }
 
 /// Aplica los scripts a todas las pestanas abiertas y, si se pide, recarga

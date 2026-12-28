@@ -1242,10 +1242,16 @@ pub fn open_addons_dialog(shared: &SharedRef, window: &Window) {
     form.pack_start(&src_scroll, true, true, 0);
 
     let actions = GtkBox::new(Orientation::Horizontal, 8);
-    let add_btn = Button::with_label("Agregar complemento");
+    let add_btn = Button::with_label("Agregar");
     add_btn.set_relief(ReliefStyle::None); style_class(&add_btn, "text-button");
+    let file_btn = Button::with_label("Desde archivo local...");
+    file_btn.set_relief(ReliefStyle::None); style_class(&file_btn, "text-button");
+    let url_btn = Button::with_label("Desde internet (URL)...");
+    url_btn.set_relief(ReliefStyle::None); style_class(&url_btn, "text-button");
     let status = Label::new(Some("")); style_class(&status, "dim");
     actions.pack_start(&add_btn, false, false, 0);
+    actions.pack_start(&file_btn, false, false, 0);
+    actions.pack_start(&url_btn, false, false, 0);
     actions.pack_start(&status, false, false, 0);
     form.pack_start(&actions, false, false, 0);
     area.pack_start(&form, false, false, 0);
@@ -1280,6 +1286,7 @@ pub fn open_addons_dialog(shared: &SharedRef, window: &Window) {
                     let mut s = shared_c.borrow_mut();
                     if let Some(a) = s.addons.get_mut(i) { a.enabled = !a.enabled; }
                     persist_shared(&s); drop(s);
+                    crate::content::refresh_all_content(&shared_c, true);
                     refresh_addons(&shared_c, &list_c);
                 });
                 let shared_c2 = shared.clone(); let list_c2 = list.clone();
@@ -1287,6 +1294,7 @@ pub fn open_addons_dialog(shared: &SharedRef, window: &Window) {
                     let mut s = shared_c2.borrow_mut();
                     if i < s.addons.len() { s.addons.remove(i); }
                     persist_shared(&s); drop(s);
+                    crate::content::refresh_all_content(&shared_c2, true);
                     refresh_addons(&shared_c2, &list_c2);
                 });
                 row.pack_start(&toggle, false, false, 0);
@@ -1315,8 +1323,146 @@ pub fn open_addons_dialog(shared: &SharedRef, window: &Window) {
             let mut s = shared_c.borrow_mut();
             s.addons.push(Addon { name, kind, source, enabled: true, compatible_chrome: cc.is_active(), compatible_firefox: fc.is_active() });
             persist_shared(&s); drop(s);
+            crate::content::refresh_all_content(&shared_c, true);
             ne.set_text(""); ke.set_text(""); if let Some(b)=sv.buffer(){b.set_text("");}
             status_c.set_text("Complemento guardado (modo compatible básico).");
+            refresh_addons(&shared_c, &list_c);
+        });
+    }
+
+    // Agregar desde archivo local
+    {
+        let shared_c = shared.clone();
+        let list_c = list.clone();
+        let status_c = status.clone();
+        let win = window.clone();
+        file_btn.connect_clicked(move |_| {
+            let chooser = gtk::FileChooserNative::new(
+                Some("Seleccionar complemento (.js, .css, .xpi, .crx, .zip)"),
+                Some(&win),
+                gtk::FileChooserAction::Open,
+                Some("Agregar"),
+                Some("Cancelar"),
+            );
+            let filter = gtk::FileFilter::new();
+            filter.set_name(Some("Complementos"));
+            filter.add_pattern("*.js");
+            filter.add_pattern("*.css");
+            filter.add_pattern("*.xpi");
+            filter.add_pattern("*.crx");
+            filter.add_pattern("*.zip");
+            gtk::prelude::FileChooserExt::add_filter(&chooser, filter);
+            let response = chooser.run();
+            if response == gtk::ResponseType::Accept {
+                if let Some(path) = chooser.filename() {
+                    let name = path.file_stem().and_then(|s| s.to_str()).unwrap_or("Complemento").to_string();
+                    let ext = path.extension().and_then(|s| s.to_str()).unwrap_or("").to_lowercase();
+                    let (kind, source) = if ext == "css" {
+                        ("userstyle".to_string(), std::fs::read_to_string(&path).unwrap_or_default())
+                    } else if ext == "js" {
+                        ("userscript".to_string(), std::fs::read_to_string(&path).unwrap_or_default())
+                    } else {
+                        // .xpi/.crx/.zip: best-effort extract js/css via python
+                        let out = std::process::Command::new("python3")
+                            .arg("-c")
+                            .arg("import sys,zipfile,os\np=sys.argv[1]\ntry:\n z=zipfile.ZipFile(p)\n names=z.namelist()\n js=[n for n in names if n.endswith('.js') and not n.endswith('.min.js')]\n css=[n for n in names if n.endswith('.css')]\n pick=(js+css+ [n for n in names if n.endswith('.js')])[:1]\n if not pick:\n  print(''); sys.exit(0)\n data=z.read(pick[0]).decode('utf-8','ignore')\n print(pick[0]+'\\n---CUTACUZCAT---\\n'+data)\nexcept Exception:\n print('')")
+                            .arg(&path)
+                            .output();
+                        let text = out.ok().and_then(|o| String::from_utf8(o.stdout).ok()).unwrap_or_default();
+                        if text.contains("---CUTACUZCAT---") {
+                            let mut parts = text.splitn(2, "\n---CUTACUZCAT---\n");
+                            let picked = parts.next().unwrap_or("").to_string();
+                            let data = parts.next().unwrap_or("").to_string();
+                            let kind = if picked.ends_with(".css") { "userstyle" } else { "userscript" };
+                            (kind.to_string(), data)
+                        } else {
+                            ("userscript".to_string(), String::new())
+                        }
+                    };
+                    if source.trim().is_empty() {
+                        status_c.set_text("No se pudo leer el complemento. Para Chrome/Firefox usa .js/.css o un paquete con scripts.");
+                    } else {
+                        let mut s = shared_c.borrow_mut();
+                        s.addons.push(Addon { name: name.clone(), kind, source, enabled: true, compatible_chrome: true, compatible_firefox: true });
+                        persist_shared(&s); drop(s);
+                        crate::content::refresh_all_content(&shared_c, true);
+                        status_c.set_text(&format!("Complemento agregado: {name}"));
+                        refresh_addons(&shared_c, &list_c);
+                    }
+                }
+            }
+        });
+    }
+
+    // Agregar desde internet (URL)
+    {
+        let shared_c = shared.clone();
+        let list_c = list.clone();
+        let status_c = status.clone();
+        let win = window.clone();
+        url_btn.connect_clicked(move |_| {
+            let d = Dialog::new();
+            d.set_title("Agregar complemento desde internet");
+            d.set_transient_for(Some(&win));
+            d.set_modal(true);
+            d.add_button("Cancelar", ResponseType::Cancel);
+            d.add_button("Descargar", ResponseType::Ok);
+            let area = d.content_area(); area.set_spacing(8); area.set_border_width(12);
+            let e = Entry::new();
+            e.set_placeholder_text(Some("https://.../script.user.js o .css o .xpi/.crx"));
+            e.set_width_chars(60);
+            area.pack_start(&e, false, false, 0);
+            let hint = Label::new(Some("Compatible básico: scripts/estilos directos (.js/.css). Para extensiones Chrome/Firefox se intenta extraer script/estilo del paquete."));
+            hint.set_line_wrap(true); hint.set_halign(Align::Start); hint.set_xalign(0.0); style_class(&hint, "dim");
+            area.pack_start(&hint, false, false, 0);
+            d.show_all();
+            let resp = d.run();
+            let url = e.text().trim().to_string();
+            d.close();
+            if resp != ResponseType::Ok || url.is_empty() { return; }
+            // download
+            let tmp = std::env::temp_dir().join(format!("cutacuzcat-addon-{}", now_unix()));
+            let out = std::process::Command::new("curl").arg("-L").arg("-sS").arg("-o").arg(&tmp).arg(&url).output();
+            if out.is_err() {
+                status_c.set_text("No se pudo descargar (requiere curl).");
+                return;
+            }
+            let lower = url.to_lowercase();
+            let (kind, source) = if lower.ends_with(".css") {
+                ("userstyle".to_string(), std::fs::read_to_string(&tmp).unwrap_or_default())
+            } else if lower.ends_with(".js") || lower.contains(".user.js") {
+                ("userscript".to_string(), std::fs::read_to_string(&tmp).unwrap_or_default())
+            } else if lower.ends_with(".xpi") || lower.ends_with(".crx") || lower.ends_with(".zip") {
+                let out2 = std::process::Command::new("python3")
+                    .arg("-c")
+                    .arg("import sys,zipfile\np=sys.argv[1]\ntry:\n z=zipfile.ZipFile(p)\n names=z.namelist()\n js=[n for n in names if n.endswith('.js') and not n.endswith('.min.js')]\n css=[n for n in names if n.endswith('.css')]\n pick=(js+css+ [n for n in names if n.endswith('.js')])[:1]\n if not pick:\n  print(''); sys.exit(0)\n data=z.read(pick[0]).decode('utf-8','ignore')\n print(pick[0]+'\\n---CUTACUZCAT---\\n'+data)\nexcept Exception:\n print('')")
+                    .arg(&tmp)
+                    .output();
+                let text = out2.ok().and_then(|o| String::from_utf8(o.stdout).ok()).unwrap_or_default();
+                if text.contains("---CUTACUZCAT---") {
+                    let mut parts = text.splitn(2, "\n---CUTACUZCAT---\n");
+                    let picked = parts.next().unwrap_or("").to_string();
+                    let data = parts.next().unwrap_or("").to_string();
+                    let kind = if picked.ends_with(".css") { "userstyle" } else { "userscript" };
+                    (kind.to_string(), data)
+                } else {
+                    ("userscript".to_string(), String::new())
+                }
+            } else {
+                // try as script
+                ("userscript".to_string(), std::fs::read_to_string(&tmp).unwrap_or_default())
+            };
+            let _ = std::fs::remove_file(&tmp);
+            if source.trim().is_empty() {
+                status_c.set_text("No se pudo extraer un script/estilo compatible desde esa URL.");
+                return;
+            }
+            let name = url.rsplit('/').next().unwrap_or("Complemento").split('?').next().unwrap_or("Complemento").to_string();
+            let mut s = shared_c.borrow_mut();
+            s.addons.push(Addon { name: name.clone(), kind, source, enabled: true, compatible_chrome: lower.contains("chrome") || lower.ends_with(".crx"), compatible_firefox: lower.contains("mozilla") || lower.ends_with(".xpi") });
+            persist_shared(&s); drop(s);
+            crate::content::refresh_all_content(&shared_c, true);
+            status_c.set_text(&format!("Complemento descargado: {name}"));
             refresh_addons(&shared_c, &list_c);
         });
     }
