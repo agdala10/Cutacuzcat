@@ -200,7 +200,8 @@ h1 {
   box-shadow: var(--shadow);
 }
 .download-card h3 { margin: 0 0 6px; }
-.download-card p { margin: 0; color: var(--muted); }
+.download-card p { margin: 0 0 10px; color: var(--muted); }
+.download-card .btn { margin: 4px 0 10px; display: inline-block; }
 .center { text-align: center; }
 .muted { color: var(--muted); }
 .docs-grid .link-card { transition: transform .18s ease, box-shadow .18s ease; }

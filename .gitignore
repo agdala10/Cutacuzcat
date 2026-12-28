@@ -4,3 +4,12 @@
 /dist/*.flatpak
 /tmp
 *.log
+
+# Android
+/android/.gradle/
+/android/local.properties
+/android/**/build/
+/android/.idea/
+/android/*.iml
+/android/app/*.iml
+*.apk

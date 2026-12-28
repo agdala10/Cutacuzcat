@@ -79,13 +79,16 @@ Visualiza sitios navegados por día/semana/mes en una vista gráfica (estilo map
 
 ## Descargas
 
-Los paquetes se publican en **GitHub Releases**:
+Descarga la última versión desde **[GitHub Releases](https://github.com/agdala10/Cutacuscat/releases/latest)**.
 
-- Linux Debian/Ubuntu/Mint: `.deb`
-- Linux genérico: `.tar.gz`
-- Fedora/openSUSE/RHEL: `.rpm` (script de empaquetado)
-- Flatpak: `.flatpak` / manifiesto
-- Windows 10/11: port base WebView2 (carpeta `cutacuscat-windows`)
+| Plataforma | Archivo | Descarga |
+|---|---|---|
+| Debian / Ubuntu / Mint | `.deb` | [Descargar .deb](https://github.com/agdala10/Cutacuscat/releases/latest) |
+| Linux genérico | `.tar.gz` | [Descargar .tar.gz](https://github.com/agdala10/Cutacuscat/releases/latest) |
+| Fedora / openSUSE / RHEL | `.rpm` | [Descargar .rpm](https://github.com/agdala10/Cutacuscat/releases/latest) |
+| Flatpak | `.flatpak` | [Descargar Flatpak](https://github.com/agdala10/Cutacuscat/releases/latest) |
+| Windows 10/11 | instalador/zip | [Descargar Windows](https://github.com/agdala10/Cutacuscat/releases/latest) |
+| Android (8.0+) | `.apk` | [Descargar APK](https://github.com/agdala10/Cutacuscat/releases/latest) |
 
 ### Debian / Ubuntu / Linux Mint
 ```bash
@@ -100,24 +103,22 @@ cd cutacuscat-0.1.0-linux-x86_64
 ```
 
 ### Flatpak
-Instalar desde bundle:
 ```bash
 flatpak install --user ./cutacuscat.flatpak
 flatpak run org.agdala.Cutacuscat
 ```
 
-Compilar bundle Flatpak:
-```bash
-./packaging/flatpak/build-flatpak.sh
-```
-
 ### Fedora / openSUSE / RHEL (.rpm)
 ```bash
-./packaging/linux/build-rpm.sh
+sudo rpm -i cutacuscat-0.1.0-1.x86_64.rpm
 ```
 
 ### Windows 10/11
 Ver `cutacuscat-windows/README.md` y `packaging/windows/README-WINDOWS.md`.
+
+### Android
+Descarga el APK desde [Releases](https://github.com/agdala10/Cutacuscat/releases/latest) e instálalo en tu dispositivo (Android 8.0+).  
+Ver `android/README-ANDROID.md` para compilar desde código.
 
 ---
 

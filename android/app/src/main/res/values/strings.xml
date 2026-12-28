@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Cutacuscat</string>
+    <string name="search_or_url">Buscar o escribir URL</string>
+    <string name="new_tab">Nueva pestaña</string>
+    <string name="close_tab">Cerrar pestaña</string>
+    <string name="private_tab">Pestaña privada</string>
+    <string name="bookmarks">Marcadores</string>
+    <string name="history">Historial</string>
+    <string name="notes">Notas</string>
+    <string name="settings">Configuración</string>
+    <string name="about">Acerca de</string>
+    <string name="add_bookmark">Agregar marcador</string>
+    <string name="home">Inicio</string>
+    <string name="back">Atrás</string>
+    <string name="forward">Adelante</string>
+    <string name="reload">Recargar</string>
+    <string name="menu">Menú</string>
+    <string name="no_tabs">Sin pestañas</string>
+    <string name="private_mode">Modo privado</string>
+    <string name="private_mode_desc">Esta pestaña no guarda historial.</string>
+    <string name="ad_blocker">Bloqueador de anuncios</string>
+    <string name="javascript">JavaScript</string>
+    <string name="clear_history">Borrar historial</string>
+    <string name="clear_cookies">Borrar cookies</string>
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete">Eliminar</string>
+    <string name="version">Versión 0.1.0</string>
+    <string name="author">Diseñado por Agdala (2026, El Salvador)</string>
+    <string name="about_text">Cutacuscat es un navegador web nuevo, independiente y diferente. Liviano, seguro, rápido y fácil de usar, con poca RAM.\n\nFunciones: pestañas, ventana privada, perfiles, marcadores, historial, notas, gráfico de cookies/historial, bloqueador de anuncios, buscador configurable, contraseñas/autocompletado, modo adaptable.\n\nSeguridad: permisos sensibles denegados, JS en sandbox, sin WebGL/WebAudio/media stream, sin acceso automático a archivos locales, solo esquemas seguros.\n\nComentarios: agdala.sv@gmail.com</string>
+</resources>

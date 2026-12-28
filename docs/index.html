@@ -22,7 +22,7 @@
       <a href="#capturas">Capturas</a>
       <a href="#descargas">Descargas</a>
       <a href="#docs">Docs</a>
-      <a class="btn small" href="https://github.com/agdala/Cutacuzcat/releases">Descargar</a>
+      <a class="btn small" href="https://github.com/agdala10/Cutacuscat/releases/latest">Descargar</a>
     </nav>
   </header>
 
@@ -38,7 +38,7 @@
         </p>
         <div class="hero-actions">
           <a class="btn" href="#descargas">Descargar</a>
-          <a class="btn ghost" href="https://github.com/agdala/Cutacuzcat">Ver en GitHub</a>
+          <a class="btn ghost" href="https://github.com/agdala10/Cutacuscat">Ver en GitHub</a>
         </div>
         <div class="badges">
           <span>🛡️ Seguro</span>
@@ -137,33 +137,50 @@
       <div class="section-head">
         <p class="eyebrow">Descargas</p>
         <h2>Instala Cutacuzcat en tu sistema.</h2>
+        <p>Descarga la versión para tu plataforma desde GitHub Releases.</p>
       </div>
       <div class="downloads">
         <div class="download-card">
-          <h3>Debian / Ubuntu / Mint</h3>
-          <p>Paquete <code>.deb</code></p>
+          <h3>🐧 Debian / Ubuntu / Mint</h3>
+          <p>Paquete <code>.deb</code> (amd64)</p>
+          <a class="btn small" href="https://github.com/agdala10/Cutacuscat/releases/latest">Descargar .deb</a>
           <pre><code>sudo apt install ./cutacuscat_0.1.0_amd64.deb</code></pre>
         </div>
         <div class="download-card">
-          <h3>Linux genérico</h3>
-          <p>Tarball <code>.tar.gz</code></p>
+          <h3>🐧 Linux genérico</h3>
+          <p>Tarball <code>.tar.gz</code> (x86_64)</p>
+          <a class="btn small" href="https://github.com/agdala10/Cutacuscat/releases/latest">Descargar .tar.gz</a>
           <pre><code>tar -xzf cutacuscat-0.1.0-linux-x86_64.tar.gz
 cd cutacuscat-0.1.0-linux-x86_64
 ./install.sh</code></pre>
         </div>
         <div class="download-card">
-          <h3>Flatpak</h3>
-          <p>Bundle/instalación local</p>
+          <h3>📦 Flatpak</h3>
+          <p>Bundle <code>.flatpak</code></p>
+          <a class="btn small" href="https://github.com/agdala10/Cutacuscat/releases/latest">Descargar Flatpak</a>
           <pre><code>flatpak install --user ./cutacuscat.flatpak
 flatpak run org.agdala.Cutacuscat</code></pre>
         </div>
         <div class="download-card">
-          <h3>Fedora / openSUSE / RHEL</h3>
-          <p>Empaquetado RPM</p>
-          <pre><code>./packaging/linux/build-rpm.sh</code></pre>
+          <h3>🎩 Fedora / openSUSE / RHEL</h3>
+          <p>Paquete <code>.rpm</code></p>
+          <a class="btn small" href="https://github.com/agdala10/Cutacuscat/releases/latest">Descargar .rpm</a>
+          <pre><code>sudo rpm -i cutacuscat-0.1.0-1.x86_64.rpm</code></pre>
+        </div>
+        <div class="download-card">
+          <h3>🪟 Windows 10/11</h3>
+          <p>Port WebView2 (instalador/zip)</p>
+          <a class="btn small" href="https://github.com/agdala10/Cutacuscat/releases/latest">Descargar para Windows</a>
+          <p class="muted" style="margin-top:10px;font-size:13px;">Ver instrucciones en <a href="https://github.com/agdala10/Cutacuscat/blob/main/packaging/windows/README-WINDOWS.md">README-WINDOWS.md</a>.</p>
+        </div>
+        <div class="download-card">
+          <h3>🤖 Android</h3>
+          <p>APK nativo (Android 8.0+)</p>
+          <a class="btn small" href="https://github.com/agdala10/Cutacuscat/releases/latest">Descargar APK</a>
+          <p class="muted" style="margin-top:10px;font-size:13px;">Instala el APK en tu dispositivo. Ver <a href="https://github.com/agdala10/Cutacuscat/blob/main/android/README-ANDROID.md">README-ANDROID.md</a>.</p>
         </div>
       </div>
-      <p class="center muted">Ver todos los archivos en <a href="https://github.com/agdala/Cutacuzcat/releases">GitHub Releases</a>.</p>
+      <p class="center muted">Ver todos los archivos en <a href="https://github.com/agdala10/Cutacuscat/releases/latest">GitHub Releases</a>.</p>
     </section>
 
     <section id="docs" class="section alt">
@@ -172,15 +189,15 @@ flatpak run org.agdala.Cutacuscat</code></pre>
         <h2>Aprende a usar Cutacuzcat.</h2>
       </div>
       <div class="grid docs-grid">
-        <a class="card link-card" href="https://github.com/agdala/Cutacuzcat/blob/main/docs/USO.md">
+        <a class="card link-card" href="https://github.com/agdala10/Cutacuscat/blob/main/docs/USO.md">
           <h3>Guía de uso</h3>
           <p>Pestañas, notas, gráfico, ajustes y privacidad.</p>
         </a>
-        <a class="card link-card" href="https://github.com/agdala/Cutacuzcat/blob/main/docs/ARQUITECTURA.md">
+        <a class="card link-card" href="https://github.com/agdala10/Cutacuscat/blob/main/docs/ARQUITECTURA.md">
           <h3>Arquitectura</h3>
           <p>Cómo está construido Cutacuzcat por dentro.</p>
         </a>
-        <a class="card link-card" href="https://github.com/agdala/Cutacuzcat/blob/main/packaging/README-PACKAGING.md">
+        <a class="card link-card" href="https://github.com/agdala10/Cutacuscat/blob/main/packaging/README-PACKAGING.md">
           <h3>Empaquetado</h3>
           <p>Deb, RPM, Flatpak y Windows.</p>
         </a>
