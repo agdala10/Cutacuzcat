@@ -21,6 +21,11 @@ Diseñado por **Agdala (2026, El Salvador)**.
 
 ---
 
+## Video (Android)
+
+🎬 **Mira Cutacuzcat en acción en Android:**  
+[Ver/descargar video demo (Android)](https://github.com/agdala10/Cutacuzcat/releases/download/v0.1.7/cutacuscat-android-demo.mp4)
+
 ## Capturas
 
 ### Pestañas e interfaz
