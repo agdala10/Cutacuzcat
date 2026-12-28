@@ -30,7 +30,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import java.io.ByteArrayInputStream
 
 class MainActivity : AppCompatActivity() {
@@ -38,8 +37,6 @@ class MainActivity : AppCompatActivity() {
     private data class Tab(
         val id: Long = System.nanoTime(),
         val webView: WebView,
-        val tabView: View,
-        val titleView: TextView,
         var title: String = "Nueva pestaña",
         var url: String = "about:blank",
         val isPrivate: Boolean = false
@@ -49,7 +46,6 @@ class MainActivity : AppCompatActivity() {
     private val tabs = mutableListOf<Tab>()
     private var activeTabId: Long = -1
 
-    private lateinit var tabContainer: LinearLayout
     private lateinit var webContainer: FrameLayout
     private lateinit var urlBar: EditText
     private lateinit var progress: ProgressBar
@@ -59,17 +55,15 @@ class MainActivity : AppCompatActivity() {
         state = Store.load(this)
         setContentView(R.layout.activity_main)
 
-        tabContainer = findViewById(R.id.tabContainer)
         webContainer = findViewById(R.id.webContainer)
         urlBar = findViewById(R.id.urlBar)
         progress = findViewById(R.id.progress)
 
-        findViewById<ImageButton>(R.id.btnNewTab).setOnClickListener { createTab(state.homePage, false) }
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { currentTab()?.webView?.let { if (it.canGoBack()) it.goBack() } }
         findViewById<ImageButton>(R.id.btnForward).setOnClickListener { currentTab()?.webView?.let { if (it.canGoForward()) it.goForward() } }
         findViewById<ImageButton>(R.id.btnReload).setOnClickListener { currentTab()?.webView?.reload() }
         findViewById<ImageButton>(R.id.btnHome).setOnClickListener { navigateTo(state.homePage) }
-        findViewById<ImageButton>(R.id.btnBookmark).setOnClickListener { addBookmarkForCurrent() }
+        findViewById<ImageButton>(R.id.btnGo).setOnClickListener { navigateTo(urlBar.text.toString()) }
         findViewById<ImageButton>(R.id.btnMenu).setOnClickListener { showMainMenu(it) }
 
         urlBar.setOnEditorActionListener { _, actionId, event ->
@@ -110,23 +104,16 @@ class MainActivity : AppCompatActivity() {
             val tab = currentTab()
             if (tab != null) navigateTab(tab, pending) else createTab(pending, false)
         }
-        // apply settings changes
         val fresh = Store.load(this)
         val jsChanged = fresh.javascriptEnabled != state.javascriptEnabled
         val adChanged = fresh.adBlocker != state.adBlocker
-        val homeChanged = fresh.homePage != state.homePage
-        val engineChanged = fresh.searchEngine != state.searchEngine
         state = fresh
         urlBar.hint = state.searchEngine.placeholder
         if (jsChanged) {
             tabs.forEach { it.webView.settings.javaScriptEnabled = state.javascriptEnabled; it.webView.reload() }
         }
         if (adChanged) {
-            // will apply on next request; reload current
             currentTab()?.webView?.reload()
-        }
-        if (homeChanged || engineChanged) {
-            // no-op, used on next action
         }
     }
 
@@ -166,29 +153,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val tabView = layoutInflater.inflate(android.R.layout.simple_list_item_1, tabContainer, false)
-        val titleView = tabView.findViewById<TextView>(android.R.id.text1)
-        titleView.text = if (isPrivate) "Privada" else "Nueva pestaña"
-        titleView.setTextColor(ContextCompat.getColor(this, R.color.cc_text))
-        titleView.textSize = 13f
-        titleView.maxLines = 1
-        titleView.setPadding(24, 20, 12, 20)
-        tabView.background = ContextCompat.getDrawable(this, R.drawable.tab_bg)
-        val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT)
-        lp.marginEnd = 8
-        tabView.layoutParams = lp
-        tabView.minimumWidth = 180
-
-        val tab = Tab(webView = webView, tabView = tabView, titleView = titleView, isPrivate = isPrivate)
+        val tab = Tab(webView = webView, isPrivate = isPrivate)
         tabs.add(tab)
-        tabContainer.addView(tabView)
         webContainer.addView(webView)
-
-        tabView.setOnClickListener { switchToTab(tab.id) }
-        tabView.setOnLongClickListener {
-            showTabMenu(tab)
-            true
-        }
 
         setupWebView(tab)
         switchToTab(tab.id)
@@ -220,9 +187,9 @@ class MainActivity : AppCompatActivity() {
                 tab.url = url ?: tab.url
                 val title = view.title?.takeIf { it.isNotBlank() } ?: UrlUtils.hostOf(tab.url)
                 tab.title = title
-                tab.titleView.text = if (tab.isPrivate) "🔒 $title" else title
                 if (tab.id == activeTabId) {
                     urlBar.setText(tab.url)
+                    updateTitle()
                 }
                 addHistory(tab)
             }
@@ -247,7 +214,7 @@ class MainActivity : AppCompatActivity() {
             override fun onReceivedTitle(view: WebView, title: String?) {
                 val t = title?.takeIf { it.isNotBlank() } ?: "Nueva pestaña"
                 tab.title = t
-                tab.titleView.text = if (tab.isPrivate) "🔒 $t" else t
+                if (tab.id == activeTabId) updateTitle()
             }
         }
 
@@ -269,24 +236,24 @@ class MainActivity : AppCompatActivity() {
     private fun switchToTab(tabId: Long) {
         activeTabId = tabId
         for (tab in tabs) {
-            val active = tab.id == tabId
-            tab.webView.visibility = if (active) View.VISIBLE else View.GONE
-            tab.tabView.background = ContextCompat.getDrawable(
-                this,
-                if (active) R.drawable.tab_bg_selected else R.drawable.tab_bg
-            )
+            tab.webView.visibility = if (tab.id == tabId) View.VISIBLE else View.GONE
         }
         val tab = currentTab() ?: return
         urlBar.setText(if (tab.url == "about:blank") "" else tab.url)
         progress.visibility = View.GONE
-        title = "Cutacuscat - ${tab.title}"
+        updateTitle()
+    }
+
+    private fun updateTitle() {
+        val tab = currentTab() ?: return
+        val prefix = if (tab.isPrivate) "Privada · " else ""
+        title = "$prefix${tab.title}"
     }
 
     private fun closeTab(tabId: Long) {
         val idx = tabs.indexOfFirst { it.id == tabId }
         if (idx < 0) return
         val tab = tabs[idx]
-        tabContainer.removeView(tab.tabView)
         webContainer.removeView(tab.webView)
         tab.webView.destroy()
         tabs.removeAt(idx)
@@ -300,14 +267,34 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showTabMenu(tab: Tab) {
-        val items = arrayOf("Cerrar pestaña", if (tab.isPrivate) "Privada (activa)" else "Abrir pestaña privada")
+    private fun showTabsMenu(anchor: View) {
+        val labels = tabs.mapIndexed { i, t ->
+            val active = if (t.id == activeTabId) "✓ " else ""
+            val priv = if (t.isPrivate) "🔒 " else ""
+            "$active$priv${t.title.ifBlank { t.url }}"
+        }.toMutableList()
+        labels.add("＋ Nueva pestaña")
+        labels.add("＋ Nueva pestaña privada")
+
         AlertDialog.Builder(this)
-            .setTitle(tab.title)
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> closeTab(tab.id)
-                    1 -> if (!tab.isPrivate) createTab(state.homePage, true)
+            .setTitle("Pestañas (${tabs.size})")
+            .setItems(labels.toTypedArray()) { _, which ->
+                when {
+                    which < tabs.size -> {
+                        val tab = tabs[which]
+                        // tap to switch; offer close via long-press alternative: show action
+                        val options = arrayOf("Abrir", "Cerrar")
+                        AlertDialog.Builder(this)
+                            .setTitle(tab.title)
+                            .setItems(options) { _, opt ->
+                                when (opt) {
+                                    0 -> switchToTab(tab.id)
+                                    1 -> closeTab(tab.id)
+                                }
+                            }.show()
+                    }
+                    which == tabs.size -> createTab(state.homePage, false)
+                    else -> createTab(state.homePage, true)
                 }
             }
             .show()
@@ -378,20 +365,23 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showMainMenu(anchor: View) {
-        val menu = PopupMenu(ContextThemeWrapper(this, R.style.Theme_Cutacuscat), anchor, Gravity.END)
+        val wrapper = ContextThemeWrapper(this, R.style.Theme_Cutacuscat)
+        val menu = PopupMenu(wrapper, anchor, Gravity.END)
         menu.menu.add(0, 1, 0, "Nueva pestaña")
         menu.menu.add(0, 2, 1, "Nueva pestaña privada")
-        menu.menu.add(0, 3, 2, "Marcadores")
-        menu.menu.add(0, 4, 3, "Historial")
-        menu.menu.add(0, 5, 4, "Notas")
-        menu.menu.add(0, 6, 5, "Agregar marcador")
-        menu.menu.add(0, 7, 6, "Configuración")
-        menu.menu.add(0, 8, 7, "Acerca de")
-        menu.menu.add(0, 9, 8, "Cerrar pestaña")
+        menu.menu.add(0, 10, 2, "Pestañas (${tabs.size})")
+        menu.menu.add(0, 3, 3, "Marcadores")
+        menu.menu.add(0, 6, 4, "Agregar marcador")
+        menu.menu.add(0, 4, 5, "Historial")
+        menu.menu.add(0, 5, 6, "Notas")
+        menu.menu.add(0, 7, 7, "Configuración")
+        menu.menu.add(0, 8, 8, "Acerca de")
+        menu.menu.add(0, 9, 9, "Cerrar pestaña actual")
         menu.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 1 -> createTab(state.homePage, false)
                 2 -> createTab(state.homePage, true)
+                10 -> showTabsMenu(anchor)
                 3 -> startActivity(Intent(this, BookmarksActivity::class.java))
                 4 -> startActivity(Intent(this, HistoryActivity::class.java))
                 5 -> startActivity(Intent(this, NotesActivity::class.java))
