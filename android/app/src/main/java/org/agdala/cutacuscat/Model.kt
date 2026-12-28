@@ -2,7 +2,7 @@ package org.agdala.cutacuscat
 
 import android.net.Uri
 
-enum class ThemeMode { LIGHT, DARK }
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 enum class SearchEngine(val label: String, val placeholder: String) {
     DUCKDUCKGO("DuckDuckGo", "Buscar en DuckDuckGo o escribir una URL"),
@@ -72,8 +72,8 @@ data class AppState(
         )
     ),
     var activeProfile: Int = 0,
-    var theme: ThemeMode = ThemeMode.DARK,
-    var homePage: String = "https://www.rust-lang.org/",
+    var theme: ThemeMode = ThemeMode.SYSTEM,
+    var homePage: String = "https://agdala10.github.io/Cutacuzcat/",
     var javascriptEnabled: Boolean = true,
     var history: MutableList<HistoryEntry> = mutableListOf(),
     var searchEngine: SearchEngine = SearchEngine.DUCKDUCKGO,

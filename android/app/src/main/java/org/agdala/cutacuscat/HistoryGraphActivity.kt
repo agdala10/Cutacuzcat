@@ -26,6 +26,7 @@ class HistoryGraphActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Store.applyTheme(Store.load(this).theme)
         state = Store.load(this)
         title = "Cookies e historial (gráfico)"
 

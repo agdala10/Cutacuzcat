@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cc_bg">#0F1B2D</color>
+    <color name="cc_bg_alt">#16243A</color>
+    <color name="cc_surface">#1C2E47</color>
+    <color name="cc_surface_2">#22385A</color>
+    <color name="cc_accent">#4DA3FF</color>
+    <color name="cc_accent_soft">#2A6BC2</color>
+    <color name="cc_text">#EAF2FF</color>
+    <color name="cc_text_dim">#A9BDD8</color>
+    <color name="cc_danger">#E05A6A</color>
+    <color name="cc_private">#3A245A</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>

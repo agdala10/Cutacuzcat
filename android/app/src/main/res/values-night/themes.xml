@@ -1,0 +1,13 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.Cutacuscat" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/cc_accent</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/cc_accent_soft</item>
+        <item name="android:statusBarColor">@color/cc_bg</item>
+        <item name="android:navigationBarColor">@color/cc_bg</item>
+        <item name="android:windowBackground">@color/cc_bg</item>
+        <item name="android:textColor">@color/cc_text</item>
+        <item name="colorSurface">@color/cc_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

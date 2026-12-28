@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 class AboutActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Store.applyTheme(Store.load(this).theme)
         title = "Acerca de Cutacuscat"
         val scroll = ScrollView(this)
         val layout = LinearLayout(this).apply {

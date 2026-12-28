@@ -15,6 +15,7 @@ class NotesActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Store.applyTheme(Store.load(this).theme)
         state = Store.load(this)
         listView = ListView(this)
         listView.setBackgroundColor(resources.getColor(R.color.cc_bg, theme))

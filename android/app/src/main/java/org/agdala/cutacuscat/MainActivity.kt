@@ -54,8 +54,9 @@ class MainActivity : AppCompatActivity() {
     private var barsHidden = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
         state = Store.load(this)
+        Store.applyTheme(state.theme)
+        super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         webContainer = findViewById(R.id.webContainer)

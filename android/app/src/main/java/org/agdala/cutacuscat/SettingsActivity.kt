@@ -10,6 +10,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var state: AppState
     private lateinit var homeInput: EditText
     private lateinit var spinner: Spinner
+    private lateinit var themeSpinner: Spinner
     private lateinit var jsCheck: CheckBox
     private lateinit var adCheck: CheckBox
     private lateinit var autofillCheck: CheckBox
@@ -20,6 +21,13 @@ class SettingsActivity : AppCompatActivity() {
     private fun saveNow(showToast: Boolean = false) {
         state.homePage = homeInput.text.toString().trim().ifEmpty { "https://www.rust-lang.org/" }
         if (::spinner.isInitialized && engines.isNotEmpty()) state.searchEngine = engines[spinner.selectedItemPosition]
+        if (::themeSpinner.isInitialized) {
+            state.theme = when (themeSpinner.selectedItemPosition) {
+                1 -> ThemeMode.LIGHT
+                2 -> ThemeMode.DARK
+                else -> ThemeMode.SYSTEM
+            }
+        }
         state.javascriptEnabled = jsCheck.isChecked
         state.adBlocker = adCheck.isChecked
         state.formAutofill = autofillCheck.isChecked
@@ -33,6 +41,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Store.applyTheme(Store.load(this).theme)
         state = Store.load(this)
         title = "Configuración"
 
@@ -69,6 +78,13 @@ class SettingsActivity : AppCompatActivity() {
         spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, engines.map { it.label })
         spinner.setSelection(engines.indexOf(state.searchEngine).coerceAtLeast(0))
         layout.addView(spinner)
+
+        layout.addView(label("Tema"))
+        themeSpinner = Spinner(this)
+        val themeOptions = listOf("Automático (sistema)", "Claro", "Oscuro")
+        themeSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, themeOptions)
+        themeSpinner.setSelection(when (state.theme) { ThemeMode.LIGHT -> 1; ThemeMode.DARK -> 2; else -> 0 })
+        layout.addView(themeSpinner)
 
         jsCheck = CheckBox(this).apply {
             text = "Habilitar JavaScript"
@@ -130,6 +146,13 @@ class SettingsActivity : AppCompatActivity() {
         adCheck.setOnCheckedChangeListener { _, _ -> saveNow() }
         autofillCheck.setOnCheckedChangeListener { _, _ -> saveNow() }
         passCheck.setOnCheckedChangeListener { _, _ -> saveNow() }
+        themeSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
+                val mode = when (position) { 1 -> ThemeMode.LIGHT; 2 -> ThemeMode.DARK; else -> ThemeMode.SYSTEM }
+                if (mode != state.theme) { state.theme = mode; Store.save(this@SettingsActivity, state); Store.applyTheme(mode) }
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
 
         val saveBtn = Button(this).apply { text = "Guardar configuración" }
         saveBtn.setOnClickListener {
