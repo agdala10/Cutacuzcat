@@ -49,6 +49,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webContainer: FrameLayout
     private lateinit var urlBar: EditText
     private lateinit var progress: ProgressBar
+    private lateinit var bottomBar: LinearLayout
+    private var lastScrollY = 0
+    private var barsHidden = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,6 +61,7 @@ class MainActivity : AppCompatActivity() {
         webContainer = findViewById(R.id.webContainer)
         urlBar = findViewById(R.id.urlBar)
         progress = findViewById(R.id.progress)
+        bottomBar = findViewById(R.id.bottomBar)
 
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { currentTab()?.webView?.let { if (it.canGoBack()) it.goBack() } }
         findViewById<ImageButton>(R.id.btnForward).setOnClickListener { currentTab()?.webView?.let { if (it.canGoForward()) it.goForward() } }
@@ -74,6 +78,7 @@ class MainActivity : AppCompatActivity() {
                 true
             } else false
         }
+        urlBar.setOnFocusChangeListener { _, hasFocus -> if (hasFocus) showBars() }
 
         handleIntent(intent)
         if (tabs.isEmpty()) createTab(state.homePage, false)
@@ -178,6 +183,7 @@ class MainActivity : AppCompatActivity() {
                 if (tab.id == activeTabId) {
                     progress.visibility = View.VISIBLE
                     urlBar.setText(url ?: "")
+                    showBars()
                 }
                 tab.url = url ?: tab.url
             }
@@ -218,6 +224,16 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        webView.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
+            val dy = scrollY - oldScrollY
+            if (dy > 10 && !barsHidden && scrollY > 100) {
+                hideBars()
+            } else if (dy < -10 && barsHidden) {
+                showBars()
+            }
+            lastScrollY = scrollY
+        }
+
         webView.setDownloadListener { url, _, contentDisposition, mimeType, _ ->
             try {
                 val request = DownloadManager.Request(Uri.parse(url))
@@ -241,6 +257,7 @@ class MainActivity : AppCompatActivity() {
         val tab = currentTab() ?: return
         urlBar.setText(if (tab.url == "about:blank") "" else tab.url)
         progress.visibility = View.GONE
+        showBars()
         updateTitle()
     }
 
@@ -310,6 +327,18 @@ class MainActivity : AppCompatActivity() {
         tab.url = url
         tab.webView.loadUrl(url)
         if (tab.id == activeTabId) urlBar.setText(url)
+    }
+
+    private fun hideBars() {
+        if (barsHidden) return
+        barsHidden = true
+        bottomBar.animate().translationY(bottomBar.height.toFloat()).setDuration(180).start()
+    }
+
+    private fun showBars() {
+        if (!barsHidden && bottomBar.translationY == 0f) return
+        barsHidden = false
+        bottomBar.animate().translationY(0f).setDuration(180).start()
     }
 
     private fun addHistory(tab: Tab) {
