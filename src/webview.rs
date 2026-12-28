@@ -323,6 +323,15 @@ fn connect_tab_webview(
                         return true;
                     }
                     if !response.is_mime_type_supported() {
+                        let is_pdf = uri.to_lowercase().contains(".pdf")
+                            || response.response().and_then(|r| r.mime_type()).map(|m| m.to_string().to_lowercase().contains("pdf")).unwrap_or(false);
+                        if is_pdf && !uri.is_empty() {
+                            // Abrir PDF con visor PDF.js (compatible y ligero)
+                            let viewer = format!("https://mozilla.github.io/pdf.js/web/viewer.html?file={}", gtk::glib::Uri::escape_string(&uri, None, true));
+                            decision.ignore();
+                            view.load_uri(&viewer);
+                            return true;
+                        }
                         decision.ignore();
                         if !uri.is_empty() {
                             view.download_uri(&uri);
