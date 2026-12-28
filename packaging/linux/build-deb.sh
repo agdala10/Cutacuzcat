@@ -7,11 +7,12 @@ VER=0.1.0
 ARCH=$(dpkg --print-architecture)
 PKGDIR=/tmp/cutacuzcat_${VER}_${ARCH}
 rm -rf "$PKGDIR"
-mkdir -p "$PKGDIR/DEBIAN" "$PKGDIR/usr/bin" "$PKGDIR/usr/share/applications" "$PKGDIR/usr/share/icons/hicolor/256x256/apps" "$PKGDIR/usr/share/doc/cutacuzcat"
+mkdir -p "$PKGDIR/DEBIAN" "$PKGDIR/usr/bin" "$PKGDIR/usr/share/applications" "$PKGDIR/usr/share/icons/hicolor/256x256/apps" "$PKGDIR/usr/share/doc/cutacuzcat" "$PKGDIR/usr/share/cutacuzcat/pdfjs"
 cp target/release/cutacuzcat "$PKGDIR/usr/bin/"
 cp assets/logo.png "$PKGDIR/usr/share/icons/hicolor/256x256/apps/cutacuzcat.png"
 cp README.md "$PKGDIR/usr/share/doc/cutacuzcat/" || true
 cp packaging/linux/cutacuzcat.desktop "$PKGDIR/usr/share/applications/cutacuzcat.desktop"
+cp -r assets/pdfjs/* "$PKGDIR/usr/share/cutacuzcat/pdfjs/"
 cat > "$PKGDIR/DEBIAN/control" << CTRL
 Package: cutacuzcat
 Version: ${VER}

@@ -35,7 +35,8 @@ pub fn configure_settings(settings: &Settings, javascript_enabled: bool) {
     settings.set_enable_write_console_messages_to_stdout(false);
     settings.set_enable_smooth_scrolling(false);
     settings.set_javascript_can_open_windows_automatically(false);
-    settings.set_allow_file_access_from_file_urls(false);
+    settings.set_allow_file_access_from_file_urls(true);
+    settings.set_allow_universal_access_from_file_urls(true);
     settings.set_enable_back_forward_navigation_gestures(false);
 }
 
@@ -326,8 +327,21 @@ fn connect_tab_webview(
                         let is_pdf = uri.to_lowercase().contains(".pdf")
                             || response.response().and_then(|r| r.mime_type()).map(|m| m.to_string().to_lowercase().contains("pdf")).unwrap_or(false);
                         if is_pdf && !uri.is_empty() {
-                            // Abrir PDF con visor PDF.js (compatible y ligero)
-                            let viewer = format!("https://mozilla.github.io/pdf.js/web/viewer.html?file={}", gtk::glib::Uri::escape_string(&uri, None, true));
+                            // Abrir PDF con visor PDF.js local (offline) si existe, o fallback web.
+                            let mut viewer = format!("https://mozilla.github.io/pdf.js/web/viewer.html?file={}", gtk::glib::Uri::escape_string(&uri, None, true));
+                            let candidates = [
+                                std::path::PathBuf::from("/usr/share/cutacuzcat/pdfjs/web/viewer.html"),
+                                std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("../share/cutacuzcat/pdfjs/web/viewer.html"))).unwrap_or_default(),
+                                std::path::PathBuf::from("assets/pdfjs/web/viewer.html"),
+                            ];
+                            for c in candidates {
+                                if c.is_file() {
+                                    let path = c.canonicalize().unwrap_or(c);
+                                    let base = format!("file://{}", path.to_string_lossy());
+                                    viewer = format!("{}?file={}", base, gtk::glib::Uri::escape_string(&uri, None, true));
+                                    break;
+                                }
+                            }
                             decision.ignore();
                             view.load_uri(&viewer);
                             return true;
