@@ -452,10 +452,11 @@ class MainActivity : AppCompatActivity() {
         menu.menu.add(0, 3, 3, "Marcadores")
         menu.menu.add(0, 6, 4, "Agregar marcador")
         menu.menu.add(0, 4, 5, "Historial")
-        menu.menu.add(0, 5, 6, "Notas")
-        menu.menu.add(0, 7, 7, "Configuración")
-        menu.menu.add(0, 8, 8, "Acerca de")
-        menu.menu.add(0, 9, 9, "Cerrar pestaña actual")
+        menu.menu.add(0, 11, 6, "Gráfico cookies/historial")
+        menu.menu.add(0, 5, 7, "Notas")
+        menu.menu.add(0, 7, 8, "Configuración")
+        menu.menu.add(0, 8, 9, "Acerca de")
+        menu.menu.add(0, 9, 10, "Cerrar pestaña actual")
         menu.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 1 -> createTab(state.homePage, false)
@@ -463,6 +464,7 @@ class MainActivity : AppCompatActivity() {
                 10 -> showTabsMenu(anchor)
                 3 -> startActivity(Intent(this, BookmarksActivity::class.java))
                 4 -> startActivity(Intent(this, HistoryActivity::class.java))
+                11 -> startActivity(Intent(this, HistoryGraphActivity::class.java))
                 5 -> startActivity(Intent(this, NotesActivity::class.java))
                 6 -> addBookmarkForCurrent()
                 7 -> startActivity(Intent(this, SettingsActivity::class.java))

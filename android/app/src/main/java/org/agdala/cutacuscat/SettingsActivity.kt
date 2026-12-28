@@ -2,20 +2,34 @@ package org.agdala.cutacuscat
 
 import android.os.Bundle
 import android.webkit.CookieManager
-import android.widget.ArrayAdapter
-import android.widget.Button
-import android.widget.CheckBox
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.Spinner
-import android.widget.TextView
-import android.widget.Toast
+import android.widget.*
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
 class SettingsActivity : AppCompatActivity() {
     private lateinit var state: AppState
+    private lateinit var homeInput: EditText
+    private lateinit var spinner: Spinner
+    private lateinit var jsCheck: CheckBox
+    private lateinit var adCheck: CheckBox
+    private lateinit var autofillCheck: CheckBox
+    private lateinit var passCheck: CheckBox
+    private lateinit var profileSpinner: Spinner
+    private var engines: List<SearchEngine> = emptyList()
+
+    private fun saveNow(showToast: Boolean = false) {
+        state.homePage = homeInput.text.toString().trim().ifEmpty { "https://www.rust-lang.org/" }
+        if (::spinner.isInitialized && engines.isNotEmpty()) state.searchEngine = engines[spinner.selectedItemPosition]
+        state.javascriptEnabled = jsCheck.isChecked
+        state.adBlocker = adCheck.isChecked
+        state.formAutofill = autofillCheck.isChecked
+        state.passwordManager = passCheck.isChecked
+        if (::profileSpinner.isInitialized && state.profiles.isNotEmpty()) {
+            state.activeProfile = profileSpinner.selectedItemPosition.coerceIn(0, (state.profiles.size - 1).coerceAtLeast(0))
+        }
+        Store.save(this, state)
+        if (showToast) Toast.makeText(this, "Configuración guardada", Toast.LENGTH_SHORT).show()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,7 +56,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         layout.addView(label("Página de inicio"))
-        val homeInput = EditText(this).apply {
+        homeInput = EditText(this).apply {
             setText(state.homePage)
             setTextColor(resources.getColor(R.color.cc_text, theme))
             setHintTextColor(resources.getColor(R.color.cc_text_dim, theme))
@@ -50,34 +64,34 @@ class SettingsActivity : AppCompatActivity() {
         layout.addView(homeInput)
 
         layout.addView(label("Buscador"))
-        val engines = SearchEngine.values().toList()
-        val spinner = Spinner(this)
+        engines = SearchEngine.values().toList()
+        spinner = Spinner(this)
         spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, engines.map { it.label })
         spinner.setSelection(engines.indexOf(state.searchEngine).coerceAtLeast(0))
         layout.addView(spinner)
 
-        val jsCheck = CheckBox(this).apply {
+        jsCheck = CheckBox(this).apply {
             text = "Habilitar JavaScript"
             isChecked = state.javascriptEnabled
             setTextColor(resources.getColor(R.color.cc_text, theme))
         }
         layout.addView(jsCheck)
 
-        val adCheck = CheckBox(this).apply {
+        adCheck = CheckBox(this).apply {
             text = "Bloqueador de anuncios/rastreadores"
             isChecked = state.adBlocker
             setTextColor(resources.getColor(R.color.cc_text, theme))
         }
         layout.addView(adCheck)
 
-        val autofillCheck = CheckBox(this).apply {
+        autofillCheck = CheckBox(this).apply {
             text = "Autocompletado de formularios"
             isChecked = state.formAutofill
             setTextColor(resources.getColor(R.color.cc_text, theme))
         }
         layout.addView(autofillCheck)
 
-        val passCheck = CheckBox(this).apply {
+        passCheck = CheckBox(this).apply {
             text = "Administrador de contraseñas (local)"
             isChecked = state.passwordManager
             setTextColor(resources.getColor(R.color.cc_text, theme))
@@ -85,7 +99,7 @@ class SettingsActivity : AppCompatActivity() {
         layout.addView(passCheck)
 
         layout.addView(label("Perfil activo"))
-        val profileSpinner = Spinner(this)
+        profileSpinner = Spinner(this)
         fun refreshProfiles() {
             profileSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, state.profiles.map { it.name })
             profileSpinner.setSelection(state.activeProfile.coerceIn(0, (state.profiles.size - 1).coerceAtLeast(0)))
@@ -110,17 +124,16 @@ class SettingsActivity : AppCompatActivity() {
         }
         layout.addView(addProfileBtn)
 
+
+        // auto-save on toggle changes
+        jsCheck.setOnCheckedChangeListener { _, _ -> saveNow() }
+        adCheck.setOnCheckedChangeListener { _, _ -> saveNow() }
+        autofillCheck.setOnCheckedChangeListener { _, _ -> saveNow() }
+        passCheck.setOnCheckedChangeListener { _, _ -> saveNow() }
+
         val saveBtn = Button(this).apply { text = "Guardar configuración" }
         saveBtn.setOnClickListener {
-            state.homePage = homeInput.text.toString().trim().ifEmpty { "https://www.rust-lang.org/" }
-            state.searchEngine = engines[spinner.selectedItemPosition]
-            state.javascriptEnabled = jsCheck.isChecked
-            state.adBlocker = adCheck.isChecked
-            state.formAutofill = autofillCheck.isChecked
-            state.passwordManager = passCheck.isChecked
-            state.activeProfile = profileSpinner.selectedItemPosition.coerceIn(0, (state.profiles.size - 1).coerceAtLeast(0))
-            Store.save(this, state)
-            Toast.makeText(this, "Configuración guardada", Toast.LENGTH_SHORT).show()
+            saveNow(showToast = true)
             finish()
         }
         layout.addView(saveBtn)
@@ -152,5 +165,10 @@ class SettingsActivity : AppCompatActivity() {
                 }.setNegativeButton("Cancelar", null).show()
         }
         layout.addView(clearAllBtn)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        saveNow(showToast = false)
     }
 }
