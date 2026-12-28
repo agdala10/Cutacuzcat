@@ -50,8 +50,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var urlBar: EditText
     private lateinit var progress: ProgressBar
     private lateinit var bottomBar: LinearLayout
+    private lateinit var downloadIndicator: DownloadCircleView
     private var lastScrollY = 0
     private var barsHidden = false
+    private val dlHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var dlRunnable: Runnable? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         state = Store.load(this)
@@ -63,6 +66,7 @@ class MainActivity : AppCompatActivity() {
         urlBar = findViewById(R.id.urlBar)
         progress = findViewById(R.id.progress)
         bottomBar = findViewById(R.id.bottomBar)
+        downloadIndicator = findViewById(R.id.downloadIndicator)
 
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { currentTab()?.webView?.let { if (it.canGoBack()) it.goBack() } }
         findViewById<ImageButton>(R.id.btnForward).setOnClickListener { currentTab()?.webView?.let { if (it.canGoForward()) it.goForward() } }
@@ -292,8 +296,9 @@ class MainActivity : AppCompatActivity() {
                 request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename)
                 val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-                dm.enqueue(request)
+                val downloadId = dm.enqueue(request)
                 Toast.makeText(this, "Descargando: $filename", Toast.LENGTH_SHORT).show()
+                trackDownload(downloadId)
             } catch (e: Exception) {
                 Toast.makeText(this, "No se pudo descargar: ${e.message}", Toast.LENGTH_LONG).show()
             }
@@ -390,6 +395,49 @@ class MainActivity : AppCompatActivity() {
         if (!barsHidden && bottomBar.translationY == 0f) return
         barsHidden = false
         bottomBar.animate().translationY(0f).setDuration(180).start()
+    }
+
+    private fun trackDownload(downloadId: Long) {
+        downloadIndicator.active = true
+        downloadIndicator.progress = 0
+        dlRunnable?.let { dlHandler.removeCallbacks(it) }
+        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        val runnable = object : Runnable {
+            override fun run() {
+                try {
+                    val q = DownloadManager.Query().setFilterById(downloadId)
+                    val c = dm.query(q)
+                    if (c != null && c.moveToFirst()) {
+                        val bytesIdx = c.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
+                        val totalIdx = c.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
+                        val statusIdx = c.getColumnIndex(DownloadManager.COLUMN_STATUS)
+                        val bytes = if (bytesIdx >= 0) c.getLong(bytesIdx) else 0L
+                        val total = if (totalIdx >= 0) c.getLong(totalIdx) else -1L
+                        val status = if (statusIdx >= 0) c.getInt(statusIdx) else 0
+                        c.close()
+                        if (total > 0) {
+                            downloadIndicator.progress = ((bytes * 100) / total).toInt().coerceIn(0, 100)
+                        }
+                        when (status) {
+                            DownloadManager.STATUS_SUCCESSFUL -> {
+                                downloadIndicator.progress = 100
+                                dlHandler.postDelayed({ downloadIndicator.active = false }, 1500)
+                                return
+                            }
+                            DownloadManager.STATUS_FAILED -> {
+                                downloadIndicator.active = false
+                                return
+                            }
+                        }
+                    } else {
+                        c?.close()
+                    }
+                } catch (_: Exception) {}
+                dlHandler.postDelayed(this, 500)
+            }
+        }
+        dlRunnable = runnable
+        dlHandler.post(runnable)
     }
 
     private fun addHistory(tab: Tab) {
