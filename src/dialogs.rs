@@ -1211,7 +1211,7 @@ pub fn open_addons_dialog(shared: &SharedRef, window: &Window) {
     area.set_spacing(8);
     area.set_border_width(12);
 
-    let info = Label::new(Some("Compatibilidad de complementos: Cutacuzcat usa WebKitGTK. Las extensiones de Chrome/Firefox (WebExtensions) no son compatibles de forma nativa. Aquí puedes instalar complementos tipo user-script (.js) o user-style (.css) y activarlos/desactivarlos (modo compatible básico)."));
+    let info = Label::new(Some("Complementos (modo compatible): puedes instalar scripts/estilos desde archivo local o URL (.js/.css). Para paquetes Chrome/Firefox (.crx/.xpi) se intenta extraer código compatible, pero las WebExtensions completas no son 100% compatibles en WebKitGTK. Usa el botón Activar/Desactivar en cada complemento."));
     info.set_halign(Align::Start);
     info.set_xalign(0.0);
     info.set_line_wrap(true);

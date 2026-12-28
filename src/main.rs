@@ -354,7 +354,11 @@ pub(crate) fn create_browser_window(
     );
     let settings_button = icon_button("preferences-system-symbolic", "Configuracion");
     let hamburger_button = icon_button("open-menu-symbolic", "Menu");
-    let addons_button = icon_button("application-x-addon-symbolic", "Complementos");
+    let addons_button = Button::with_label("🧩");
+    addons_button.set_tooltip_text(Some("Complementos activos"));
+    addons_button.set_relief(gtk::ReliefStyle::None);
+    addons_button.set_can_focus(false);
+    addons_button.style_context().add_class("icon-button");
     addons_button.set_visible(false);
     let download_indicator = DrawingArea::new();
     download_indicator.set_size_request(34, 34);
