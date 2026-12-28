@@ -172,6 +172,48 @@ class MainActivity : AppCompatActivity() {
         navigateTab(tab, url ?: state.homePage)
     }
 
+    private val cosmeticAdBlockJs = """
+        (function(){
+          if (window.__ccAdBlockApplied) return;
+          window.__ccAdBlockApplied = true;
+          const css = `
+            ins.adsbygoogle, [class*="adsbygoogle"], iframe[src*="doubleclick"], iframe[src*="googlesyndication"],
+            iframe[src*="googleadservices"], iframe[src*="taboola"], iframe[src*="outbrain"], iframe[src*="criteo"],
+            div[id^="div-gpt-ad"], div[id*="google_ads"], div[class*="ad-banner"], div[class*="adsbox"],
+            .ad-container, .ads-container, .advertisement, .ad-slot, .sponsored, [data-ad-slot], [data-adunit],
+            ytd-promoted-sparkles-web-renderer, ytd-display-ad-renderer, ytd-ad-slot-renderer,
+            ytd-promoted-video-renderer, ytd-in-feed-ad-layout-renderer
+            { display: none !important; visibility: hidden !important; height: 0 !important; min-height: 0 !important; overflow: hidden !important; }
+          `;
+          const style = document.createElement('style');
+          style.setAttribute('data-cc','adblock');
+          style.textContent = css;
+          (document.head || document.documentElement).appendChild(style);
+          const clean = function(){
+            const sels = [
+              "ins.adsbygoogle","iframe[src*='doubleclick']","iframe[src*='googlesyndication']",
+              "iframe[src*='taboola']","iframe[src*='outbrain']","div[id^='div-gpt-ad']",
+              "[data-ad-slot]","[data-adunit]","ytd-promoted-sparkles-web-renderer",
+              "ytd-display-ad-renderer","ytd-ad-slot-renderer","ytd-in-feed-ad-layout-renderer"
+            ];
+            sels.forEach(s=>{ try{ document.querySelectorAll(s).forEach(el=>el.remove()); }catch(e){} });
+          };
+          clean();
+          setTimeout(clean, 800);
+          setTimeout(clean, 2000);
+          setTimeout(clean, 5000);
+          try {
+            const obs = new MutationObserver(()=>clean());
+            obs.observe(document.documentElement || document.body, {childList:true, subtree:true});
+          } catch(e){}
+        })();
+    """.trimIndent()
+
+    private fun injectCosmeticAdBlock(tab: Tab) {
+        if (!state.adBlocker) return
+        tab.webView.evaluateJavascript(cosmeticAdBlockJs, null)
+    }
+
     private fun setupWebView(tab: Tab) {
         val webView = tab.webView
         webView.webViewClient = object : WebViewClient() {
@@ -191,6 +233,7 @@ class MainActivity : AppCompatActivity() {
                     showBars()
                 }
                 tab.url = url ?: tab.url
+                injectCosmeticAdBlock(tab)
             }
 
             override fun onPageFinished(view: WebView, url: String?) {
@@ -202,6 +245,7 @@ class MainActivity : AppCompatActivity() {
                     urlBar.setText(tab.url)
                     updateTitle()
                 }
+                injectCosmeticAdBlock(tab)
                 addHistory(tab)
             }
 
@@ -220,6 +264,7 @@ class MainActivity : AppCompatActivity() {
                     progress.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
                     progress.progress = newProgress
                 }
+                if (newProgress > 25) injectCosmeticAdBlock(tab)
             }
 
             override fun onReceivedTitle(view: WebView, title: String?) {
