@@ -11,10 +11,22 @@ android {
         applicationId = "org.agdala.cutacuscat"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        create("release") {
+            val ks = System.getenv("CUTACUSCAT_KEYSTORE") ?: ""
+            if (ks.isNotBlank()) {
+                storeFile = file(ks)
+                storePassword = System.getenv("CUTACUSCAT_STORE_PASS")
+                keyAlias = System.getenv("CUTACUSCAT_KEY_ALIAS")
+                keyPassword = System.getenv("CUTACUSCAT_KEY_PASS")
+            }
+        }
     }
 
     buildTypes {
@@ -24,6 +36,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            val ks = System.getenv("CUTACUSCAT_KEYSTORE") ?: ""
+            if (ks.isNotBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {
