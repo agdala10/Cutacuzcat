@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Cutacuscat</string>
+    <string name="app_name">Cutacuzcat</string>
     <string name="search_or_url">Buscar o escribir URL</string>
     <string name="new_tab">Nueva pestaña</string>
     <string name="close_tab">Cerrar pestaña</string>
@@ -27,5 +27,5 @@
     <string name="delete">Eliminar</string>
     <string name="version">Versión 0.1.0</string>
     <string name="author">Diseñado por Agdala (2026, El Salvador)</string>
-    <string name="about_text">Cutacuscat es un navegador web nuevo, independiente y diferente. Liviano, seguro, rápido y fácil de usar, con poca RAM.\n\nFunciones: pestañas, ventana privada, perfiles, marcadores, historial, notas, gráfico de cookies/historial, bloqueador de anuncios, buscador configurable, contraseñas/autocompletado, modo adaptable.\n\nSeguridad: permisos sensibles denegados, JS en sandbox, sin WebGL/WebAudio/media stream, sin acceso automático a archivos locales, solo esquemas seguros.\n\nComentarios: agdala.sv@gmail.com</string>
+    <string name="about_text">Cutacuzcat es un navegador web nuevo, independiente y diferente. Liviano, seguro, rápido y fácil de usar, con poca RAM.\n\nFunciones: pestañas, ventana privada, perfiles, marcadores, historial, notas, gráfico de cookies/historial, bloqueador de anuncios, buscador configurable, contraseñas/autocompletado, modo adaptable.\n\nSeguridad: permisos sensibles denegados, JS en sandbox, sin WebGL/WebAudio/media stream, sin acceso automático a archivos locales, solo esquemas seguros.\n\nComentarios: agdala.sv@gmail.com</string>
 </resources>

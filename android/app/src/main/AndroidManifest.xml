@@ -11,14 +11,14 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Cutacuscat"
+        android:theme="@style/Theme.Cutacuzcat"
         android:usesCleartextTraffic="true"
         android:hardwareAccelerated="true">
 
         <activity
             android:name=".SplashActivity"
             android:exported="true"
-            android:theme="@style/Theme.Cutacuscat">
+            android:theme="@style/Theme.Cutacuzcat">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

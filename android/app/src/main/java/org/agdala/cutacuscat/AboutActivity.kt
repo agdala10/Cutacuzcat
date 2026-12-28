@@ -10,7 +10,7 @@ class AboutActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Store.applyTheme(Store.load(this).theme)
-        title = "Acerca de Cutacuscat"
+        title = "Acerca de Cutacuzcat"
         val scroll = ScrollView(this)
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -31,7 +31,7 @@ class AboutActivity : AppCompatActivity() {
         }
 
         val titleView = TextView(this).apply {
-            text = "Cutacuscat Browser"
+            text = "Cutacuzcat Browser"
             textSize = 26f
             setTextColor(resources.getColor(R.color.cc_accent, theme))
         }
@@ -43,7 +43,7 @@ class AboutActivity : AppCompatActivity() {
         }
         val body = TextView(this).apply {
             text = """
-Cutacuscat es un navegador web nuevo, independiente y diferente. Liviano, seguro, rápido y fácil de usar, con poca RAM.
+Cutacuzcat es un navegador web nuevo, independiente y diferente. Liviano, seguro, rápido y fácil de usar, con poca RAM.
 
 Características (misma base que la versión de escritorio):
 • Navegación por pestañas (nueva pestaña, cerrar, cambiar).

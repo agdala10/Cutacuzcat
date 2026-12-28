@@ -445,7 +445,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showMainMenu(anchor: View) {
-        val wrapper = ContextThemeWrapper(this, R.style.Theme_Cutacuscat)
+        val wrapper = ContextThemeWrapper(this, R.style.Theme_Cutacuzcat)
         val menu = PopupMenu(wrapper, anchor, Gravity.END)
         menu.menu.add(0, 1, 0, "Nueva pestaña")
         menu.menu.add(0, 2, 1, "Nueva pestaña privada")
