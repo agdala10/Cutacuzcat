@@ -22,6 +22,7 @@ cargo build --release
 %install
 install -Dm755 target/release/cutacuzcat %{buildroot}%{_bindir}/cutacuzcat
 install -Dm644 assets/logo.png %{buildroot}%{_datadir}/icons/hicolor/256x256/apps/cutacuzcat.png
+install -Dm644 assets/logo.png %{buildroot}%{_datadir}/pixmaps/cutacuzcat.png
 install -Dm644 packaging/linux/cutacuzcat.desktop %{buildroot}%{_datadir}/applications/cutacuzcat.desktop
 mkdir -p %{buildroot}%{_datadir}/cutacuzcat/pdfjs
 cp -r assets/pdfjs/* %{buildroot}%{_datadir}/cutacuzcat/pdfjs/
@@ -29,6 +30,7 @@ cp -r assets/pdfjs/* %{buildroot}%{_datadir}/cutacuzcat/pdfjs/
 %files
 %{_bindir}/cutacuzcat
 %{_datadir}/icons/hicolor/256x256/apps/cutacuzcat.png
+%{_datadir}/pixmaps/cutacuzcat.png
 %{_datadir}/applications/cutacuzcat.desktop
 %{_datadir}/cutacuzcat/pdfjs
 
