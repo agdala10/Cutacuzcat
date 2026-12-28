@@ -152,6 +152,11 @@ class MainActivity : AppCompatActivity() {
             settings.mediaPlaybackRequiresUserGesture = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
+            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            settings.safeBrowsingEnabled = true
+            settings.databaseEnabled = false
+            settings.domStorageEnabled = true
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
             if (isPrivate) {
                 settings.saveFormData = false
                 CookieManager.getInstance().setAcceptCookie(true)
