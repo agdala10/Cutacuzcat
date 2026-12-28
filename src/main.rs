@@ -153,15 +153,28 @@ fn setup_download_indicator(state: &Rc<RefCell<BrowserWindow>>, indicator: &Draw
         let cy = h / 2.0;
         let r = (w.min(h) / 2.0) - 3.0;
 
+        let dark = crate::model::is_dark_theme();
+        // Colors by theme:
+        // Light: icon/ring base black, progress while loading blue
+        // Dark: progress/ring green, icon white
+        let (ring_bg, progress_color, icon_color) = if failed {
+            ((0.8, 0.2, 0.2, 0.25), (0.9, 0.3, 0.3, 1.0), (0.9, 0.3, 0.3, 1.0))
+        } else if dark {
+            ((0.45, 0.85, 0.45, 0.25), (0.55, 0.95, 0.55, 1.0), (1.0, 1.0, 1.0, 1.0))
+        } else {
+            // light theme: black base, blue while loading
+            let prog = if active { (0.20, 0.55, 0.95, 1.0) } else { (0.15, 0.45, 0.85, 1.0) };
+            ((0.1, 0.1, 0.1, 0.20), prog, (0.05, 0.05, 0.05, 1.0))
+        };
+
         // background ring
         cr.set_line_width(3.0);
-        cr.set_source_rgba(0.6, 0.7, 0.6, 0.25);
+        cr.set_source_rgba(ring_bg.0, ring_bg.1, ring_bg.2, ring_bg.3);
         cr.arc(cx, cy, r, 0.0, std::f64::consts::PI * 2.0);
         let _ = cr.stroke();
 
         // progress ring
-        let color = if failed { (0.9, 0.3, 0.3, 1.0) } else { (0.55, 0.95, 0.55, 1.0) }; // light green
-        cr.set_source_rgba(color.0, color.1, color.2, color.3);
+        cr.set_source_rgba(progress_color.0, progress_color.1, progress_color.2, progress_color.3);
         cr.set_line_width(3.2);
         let start = -std::f64::consts::PI / 2.0;
         let end = start + (std::f64::consts::PI * 2.0 * if done { 1.0 } else { fraction });
@@ -171,7 +184,7 @@ fn setup_download_indicator(state: &Rc<RefCell<BrowserWindow>>, indicator: &Draw
         }
 
         // download arrow icon in middle
-        cr.set_source_rgba(color.0, color.1, color.2, 1.0);
+        cr.set_source_rgba(icon_color.0, icon_color.1, icon_color.2, icon_color.3);
         cr.set_line_width(1.8);
         // arrow shaft
         cr.move_to(cx, cy - 6.0);
@@ -192,6 +205,7 @@ fn setup_download_indicator(state: &Rc<RefCell<BrowserWindow>>, indicator: &Draw
             cr.set_font_size(7.0);
             let pct = format!("{}%", (fraction * 100.0).round() as i32);
             let ext = cr.text_extents(&pct).unwrap();
+            cr.set_source_rgba(icon_color.0, icon_color.1, icon_color.2, icon_color.3);
             cr.move_to(cx - ext.width() / 2.0, cy + 1.0);
             let _ = cr.show_text(&pct);
         }

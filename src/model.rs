@@ -475,6 +475,10 @@ pub fn set_current_theme(mode: ThemeMode) {
     CURRENT_THEME.store(value, Ordering::Relaxed);
 }
 
+pub fn is_dark_theme() -> bool {
+    CURRENT_THEME.load(Ordering::Relaxed) == 1
+}
+
 pub fn current_theme() -> ThemeMode {
     if CURRENT_THEME.load(Ordering::Relaxed) == 0 {
         ThemeMode::Light
