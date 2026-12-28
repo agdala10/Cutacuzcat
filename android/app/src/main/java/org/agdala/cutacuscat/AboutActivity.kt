@@ -17,6 +17,7 @@ class AboutActivity : AppCompatActivity() {
             setBackgroundColor(resources.getColor(R.color.cc_bg, theme))
         }
         scroll.setBackgroundColor(resources.getColor(R.color.cc_bg, theme))
+        scroll.fitsSystemWindows = true
 
         val logo = android.widget.ImageView(this).apply {
             setImageResource(R.drawable.logo)

@@ -18,6 +18,8 @@ class NotesActivity : AppCompatActivity() {
         state = Store.load(this)
         listView = ListView(this)
         listView.setBackgroundColor(resources.getColor(R.color.cc_bg, theme))
+        listView.fitsSystemWindows = true
+        listView.clipToPadding = false
         setContentView(listView)
         title = "Notas"
 

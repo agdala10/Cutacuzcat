@@ -30,6 +30,8 @@ class SettingsActivity : AppCompatActivity() {
         }
         root.addView(layout)
         root.setBackgroundColor(resources.getColor(R.color.cc_bg, theme))
+        root.fitsSystemWindows = true
+        root.clipToPadding = false
         setContentView(root)
 
         fun label(text: String) = TextView(this).apply {
