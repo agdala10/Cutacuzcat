@@ -663,6 +663,22 @@ pub fn sync_ui(state: &Rc<RefCell<BrowserWindow>>) {
     ui.back_button.set_sensitive(webview.can_go_back());
     ui.forward_button.set_sensitive(webview.can_go_forward());
 
+    // Indicador micro-IA/estado de trabajo
+    let loading = webview.is_loading();
+    let progress = webview.estimated_load_progress();
+    if loading {
+        if progress > 0.0 && progress < 0.2 {
+            ui.ai_indicator.set_markup("<span foreground='#f5c84c'>●</span>");
+            ui.ai_indicator.set_tooltip_text(Some("IA: examinando / necesita más tiempo..."));
+        } else {
+            ui.ai_indicator.set_markup("<span foreground='#ff5d6c'>●</span>");
+            ui.ai_indicator.set_tooltip_text(Some("IA: trabajando..."));
+        }
+    } else {
+        ui.ai_indicator.set_markup("<span foreground='#39d98a'>●</span>");
+        ui.ai_indicator.set_tooltip_text(Some("IA: lista"));
+    }
+
     let title = webview
         .title()
         .map(|t| t.to_string())
@@ -705,6 +721,22 @@ pub fn sync_address(state: &Rc<RefCell<BrowserWindow>>) {
     }
     ui.back_button.set_sensitive(webview.can_go_back());
     ui.forward_button.set_sensitive(webview.can_go_forward());
+
+    // Indicador micro-IA/estado de trabajo
+    let loading = webview.is_loading();
+    let progress = webview.estimated_load_progress();
+    if loading {
+        if progress > 0.0 && progress < 0.2 {
+            ui.ai_indicator.set_markup("<span foreground='#f5c84c'>●</span>");
+            ui.ai_indicator.set_tooltip_text(Some("IA: examinando / necesita más tiempo..."));
+        } else {
+            ui.ai_indicator.set_markup("<span foreground='#ff5d6c'>●</span>");
+            ui.ai_indicator.set_tooltip_text(Some("IA: trabajando..."));
+        }
+    } else {
+        ui.ai_indicator.set_markup("<span foreground='#39d98a'>●</span>");
+        ui.ai_indicator.set_tooltip_text(Some("IA: lista"));
+    }
     update_star(state);
 }
 

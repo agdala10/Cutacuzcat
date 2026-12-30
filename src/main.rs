@@ -365,6 +365,10 @@ pub(crate) fn create_browser_window(
     download_indicator.set_tooltip_text(Some("Descargas"));
     download_indicator.set_visible(false);
 
+    let ai_indicator = Label::new(None);
+    ai_indicator.set_markup("<span foreground='#39d98a'>●</span>");
+    ai_indicator.set_tooltip_text(Some("NovaShield IA: lista (verde=lista, rojo=trabajando, ámbar=examinando) "));
+
     let toolbar = GtkBox::new(Orientation::Horizontal, 6);
     style_class(&toolbar, "toolbar");
     if is_private {
@@ -372,6 +376,7 @@ pub(crate) fn create_browser_window(
     }
     toolbar.pack_start(&logo_image, false, false, 0);
     toolbar.pack_start(&brand, false, false, 4);
+    toolbar.pack_start(&ai_indicator, false, false, 4);
     toolbar.pack_start(&back_button, false, false, 0);
     toolbar.pack_start(&forward_button, false, false, 0);
     toolbar.pack_start(&reload_button, false, false, 0);
@@ -495,6 +500,7 @@ pub(crate) fn create_browser_window(
         find_close_button,
         download_indicator: download_indicator.clone(),
         addons_button: addons_button.clone(),
+        ai_indicator: ai_indicator.clone(),
     };
     {
         let mut s = state.borrow_mut();
