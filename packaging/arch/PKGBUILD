@@ -1,0 +1,29 @@
+# Maintainer: Agdala <agdala.sv@gmail.com>
+pkgname=cutacuzcat
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Navegador web liviano y seguro (GTK/WebKitGTK) con NovaShield"
+arch=('x86_64')
+url="https://github.com/agdala/cutacuzcat"
+license=('MIT')
+depends=('gtk3' 'webkit2gtk-4.1')
+makedepends=('cargo' 'rust')
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+  cargo build --release
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+  install -Dm755 target/release/cutacuzcat "$pkgdir/usr/bin/cutacuzcat"
+  install -Dm644 packaging/linux/cutacuzcat.desktop "$pkgdir/usr/share/applications/cutacuzcat.desktop"
+  install -Dm644 assets/logo.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/cutacuzcat.png"
+  install -Dm644 assets/logo.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/cutacuzcat.png"
+  install -Dm644 assets/logo.png "$pkgdir/usr/share/icons/hicolor/64x64/apps/cutacuzcat.png"
+  install -Dm644 assets/logo.png "$pkgdir/usr/share/pixmaps/cutacuzcat.png"
+  mkdir -p "$pkgdir/usr/share/cutacuzcat/pdfjs"
+  cp -r assets/pdfjs/* "$pkgdir/usr/share/cutacuzcat/pdfjs/"
+}
