@@ -295,6 +295,10 @@ pub(crate) fn create_browser_window(
     } else {
         "Cutacuzcat Browser"
     });
+    if let Some(icon) = pixbuf_from_bytes(include_bytes!("../assets/logo.png")).scale_simple(128, 128, InterpType::Bilinear) {
+        window.set_icon(Some(&icon));
+    }
+    window.set_icon_name(Some("cutacuzcat"));
     window.set_default_size(1240, 740);
     window.set_size_request(880, 560);
     window.set_position(WindowPosition::Center);
