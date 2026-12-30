@@ -271,9 +271,12 @@ class MainActivity : AppCompatActivity() {
 
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val url = request.url.toString()
-                val blocked = (state.adBlocker && UrlUtils.isBlocked(url)) || (try { NovaBridge.shouldBlock(url) } catch (_: Throwable) { false })
+                val lower = url.lowercase()
+                // No bloquear reproducción de video legítima
+                val isMediaStream = (lower.contains("googlevideo.com/videoplayback") && !lower.contains("adformat=") && !lower.contains("&ctier=") && !lower.contains("&oad="))
+                val blocked = !isMediaStream && ((state.adBlocker && UrlUtils.isBlocked(url)) || (try { NovaBridge.shouldBlock(url) } catch (_: Throwable) { false }))
                 if (blocked) {
-                    runOnUiThread { if (tab.id == activeTabId) setAiState("working") }
+                    // bloqueo sigiloso (sin cambiar luces por cada request)
                     return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
                 }
                 return super.shouldInterceptRequest(view, request)
@@ -285,6 +288,11 @@ class MainActivity : AppCompatActivity() {
                 if (tab.id == activeTabId) {
                     progress.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
                     progress.progress = newProgress
+                    when {
+                        newProgress in 1..30 -> setAiState("checking")
+                        newProgress in 31..99 -> setAiState("working")
+                        newProgress >= 100 -> setAiState("ready")
+                    }
                 }
                 if (newProgress > 25) injectCosmeticAdBlock(tab)
             }
