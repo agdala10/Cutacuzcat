@@ -7,6 +7,11 @@ use nova_render::{parse_html, render};
 use std::sync::Mutex;
 
 static LAST_INFO: Mutex<String> = Mutex::new(String::new());
+static SHIELD: std::sync::OnceLock<Mutex<nova_shield::ShieldCore>> = std::sync::OnceLock::new();
+
+fn shield() -> &'static Mutex<nova_shield::ShieldCore> {
+    SHIELD.get_or_init(|| Mutex::new(nova_shield::ShieldCore::default()))
+}
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_org_agdala_cutacuscat_NovaBridge_renderUrl(
@@ -55,7 +60,23 @@ pub extern "system" fn Java_org_agdala_cutacuscat_NovaBridge_shouldBlock(
     url: JString,
 ) -> jni::sys::jboolean {
     let url: String = env.get_string(&url).map(|s| s.into()).unwrap_or_default();
-    let mut shield = nova_shield::ShieldCore::default();
-    let d = shield.evaluate_url(&url);
-    if d.blocked { 1 } else { 0 }
+    if let Ok(mut sh) = shield().lock() {
+        let d = sh.evaluate_url(&url);
+        if d.blocked { return 1; }
+    }
+    0
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_agdala_cutacuscat_NovaBridge_learnBlock(
+    mut env: JNIEnv,
+    _class: JClass,
+    kind: JString,
+    sample: JString,
+) {
+    let kind: String = env.get_string(&kind).map(|s| s.into()).unwrap_or_default();
+    let sample: String = env.get_string(&sample).map(|s| s.into()).unwrap_or_default();
+    if let Ok(mut sh) = shield().lock() {
+        sh.learn_rule(&kind, &sample);
+    }
 }
