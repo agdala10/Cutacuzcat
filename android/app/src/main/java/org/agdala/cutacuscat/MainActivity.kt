@@ -53,6 +53,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webContainer: FrameLayout
     private lateinit var urlBar: EditText
     private lateinit var progress: ProgressBar
+    private lateinit var aiIndicator: TextView
     private lateinit var bottomBar: LinearLayout
     private lateinit var downloadIndicator: DownloadCircleView
     private var lastScrollY = 0
@@ -69,6 +70,8 @@ class MainActivity : AppCompatActivity() {
         webContainer = findViewById(R.id.webContainer)
         urlBar = findViewById(R.id.urlBar)
         progress = findViewById(R.id.progress)
+        aiIndicator = findViewById(R.id.aiIndicator)
+        setAiState("ready")
         bottomBar = findViewById(R.id.bottomBar)
         downloadIndicator = findViewById(R.id.downloadIndicator)
 
@@ -240,13 +243,17 @@ class MainActivity : AppCompatActivity() {
                     progress.visibility = View.VISIBLE
                     urlBar.setText(url ?: "")
                     showBars()
+                    setAiState("working")
                 }
                 tab.url = url ?: tab.url
                 injectCosmeticAdBlock(tab)
             }
 
             override fun onPageFinished(view: WebView, url: String?) {
-                if (tab.id == activeTabId) progress.visibility = View.GONE
+                if (tab.id == activeTabId) {
+                    progress.visibility = View.GONE
+                    setAiState("ready")
+                }
                 tab.url = url ?: tab.url
                 val title = view.title?.takeIf { it.isNotBlank() } ?: UrlUtils.hostOf(tab.url)
                 tab.title = title
@@ -533,6 +540,14 @@ class MainActivity : AppCompatActivity() {
             true
         }
         menu.show()
+    }
+
+    private fun setAiState(state: String) {
+        when (state) {
+            "working" -> { aiIndicator.setTextColor(android.graphics.Color.parseColor("#FF5D6C")); aiIndicator.text = "●" ; aiIndicator.contentDescription = "Micro-IA: trabajando" }
+            "checking" -> { aiIndicator.setTextColor(android.graphics.Color.parseColor("#F5C84C")); aiIndicator.text = "●" ; aiIndicator.contentDescription = "Micro-IA: examinando" }
+            else -> { aiIndicator.setTextColor(android.graphics.Color.parseColor("#39D98A")); aiIndicator.text = "●" ; aiIndicator.contentDescription = "Micro-IA: lista" }
+        }
     }
 
     private fun showEqualizerDialog() {
