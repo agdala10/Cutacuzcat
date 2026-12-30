@@ -254,6 +254,9 @@ class MainActivity : AppCompatActivity() {
                 }
                 tab.url = url ?: tab.url
                 injectCosmeticAdBlock(tab)
+                // inyectar ad-skip temprano (YouTube SPA)
+                val adskipEarly = """(function(){ if(window.__ccAdSkip) return; window.__ccAdSkip=true; const learn=(k,s)=>{try{if(window.NovaAI&&NovaAI.learnAd)NovaAI.learnAd(k,s);}catch(e){}}; const clean=()=>{try{document.querySelectorAll('ytd-ad-slot-renderer,ytd-display-ad-renderer,ytd-promoted-sparkles-web-renderer,#player-ads,.ytp-ad-module,.video-ads,ytd-action-companion-ad-renderer').forEach(e=>e.remove());}catch(e){}}; const kill=()=>{try{clean(); const skip=document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,button[class*="skip"],.videoAdUiSkipButton,.ytp-ad-overlay-close-button'); if(skip){try{skip.click();skip.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})); learn('ad','youtube_skip_button');}catch(e){}} const ad=document.querySelector('.ad-showing,.ytp-ad-player-overlay,.ad-interrupting,[class*="ad-interrupting"]'); const v=document.querySelector('video.html5-main-video,video'); if(ad&&v){ learn('video-ad','youtube_ad_showing'); try{v.muted=true; v.playbackRate=16; if(isFinite(v.duration)&&v.duration>0){v.currentTime=Math.max(0,v.duration-0.1);} else {v.currentTime=99999;} }catch(e){} const s2=document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button'); if(s2){try{s2.click();}catch(e){}} } if(!ad&&v){ if(v.playbackRate>2) v.playbackRate=1; if(v.muted && !v.dataset.ccUserMuted) v.muted=false; } }catch(e){}}; setInterval(kill,250); try{new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true});}catch(e){} })();"""
+                view.evaluateJavascript(adskipEarly, null)
             }
 
             override fun onPageFinished(view: WebView, url: String?) {
@@ -301,7 +304,11 @@ class MainActivity : AppCompatActivity() {
                         newProgress >= 100 -> setAiState("ready")
                     }
                 }
-                if (newProgress > 25) injectCosmeticAdBlock(tab)
+                if (newProgress > 10) {
+                    injectCosmeticAdBlock(tab)
+                    val adskipProg = """(function(){ if(window.__ccAdSkip) return; window.__ccAdSkip=true; const learn=(k,s)=>{try{if(window.NovaAI&&NovaAI.learnAd)NovaAI.learnAd(k,s);}catch(e){}}; const clean=()=>{try{document.querySelectorAll('ytd-ad-slot-renderer,ytd-display-ad-renderer,ytd-promoted-sparkles-web-renderer,#player-ads,.ytp-ad-module,.video-ads,ytd-action-companion-ad-renderer').forEach(e=>e.remove());}catch(e){}}; const kill=()=>{try{clean(); const skip=document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,button[class*="skip"],.videoAdUiSkipButton,.ytp-ad-overlay-close-button'); if(skip){try{skip.click();skip.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})); learn('ad','youtube_skip_button');}catch(e){}} const ad=document.querySelector('.ad-showing,.ytp-ad-player-overlay,.ad-interrupting,[class*="ad-interrupting"]'); const v=document.querySelector('video.html5-main-video,video'); if(ad&&v){ learn('video-ad','youtube_ad_showing'); try{v.muted=true; v.playbackRate=16; if(isFinite(v.duration)&&v.duration>0){v.currentTime=Math.max(0,v.duration-0.1);} else {v.currentTime=99999;} }catch(e){} const s2=document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button'); if(s2){try{s2.click();}catch(e){}} } if(!ad&&v){ if(v.playbackRate>2) v.playbackRate=1; if(v.muted && !v.dataset.ccUserMuted) v.muted=false; } }catch(e){}}; setInterval(kill,250); try{new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true});}catch(e){} })();"""
+                    view.evaluateJavascript(adskipProg, null)
+                }
             }
 
             override fun onReceivedTitle(view: WebView, title: String?) {
