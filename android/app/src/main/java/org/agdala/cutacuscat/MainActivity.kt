@@ -255,7 +255,10 @@ class MainActivity : AppCompatActivity() {
                     updateTitle()
                 }
                 injectCosmeticAdBlock(tab)
-                applyEqualizerToCurrentTab()
+                val eqPrefs = getSharedPreferences("eq", MODE_PRIVATE)
+                if (eqPrefs.getBoolean("enabled", false)) applyEqualizerToCurrentTab()
+                val adskip = """(function(){ if(window.__ccAdSkip) return; window.__ccAdSkip=true; setInterval(()=>{ try{ const skip=document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,button[class*="skip"]'); if(skip) skip.click(); const ad=document.querySelector('.ad-showing,.ytp-ad-player-overlay,[class*="ad-interrupting"]'); const v=document.querySelector('video'); if(ad&&v){ v.muted=true; v.playbackRate=16; const s=document.querySelector('.ytp-ad-skip-button,.ytp-skip-ad-button'); if(s) s.click(); } if(!ad&&v&&v.playbackRate>2){ v.playbackRate=1; v.muted=false; } }catch(e){} },800); })();"""
+                view.evaluateJavascript(adskip, null)
                 addHistory(tab)
             }
 

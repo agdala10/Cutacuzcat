@@ -461,15 +461,19 @@ fn connect_tab_webview(
                     sync_ui(&st);
                 }
                 record_history(&st, &uri, &title);
-                // Aplicar ecualizador en páginas con audio/video
+                // Aplicar ecualizador solo si el usuario lo activó (evita romper audio por CORS/WebAudio)
                 let (enabled, preset, extra, gain) = {
                     let s = st.borrow();
                     let sh = s.shared.borrow();
                     (sh.eq_enabled, sh.eq_preset.clone(), sh.eq_extra_volume, sh.eq_gain)
                 };
-                let (preset, extra, gain) = if enabled { (preset, extra, gain) } else { ("Flat".to_string(), false, 1.0) };
-                let script = eq_script(&preset, extra, gain);
-                view.run_javascript(&script, None::<&gtk::gio::Cancellable>, |_| {});
+                if enabled {
+                    let script = eq_script(&preset, extra, gain);
+                    view.run_javascript(&script, None::<&gtk::gio::Cancellable>, |_| {});
+                }
+                // Anti-anuncios video (YouTube/otros) - salto cosmético
+                let adskip = r#"(function(){ if(window.__ccAdSkip) return; window.__ccAdSkip=true; setInterval(()=>{ try{ const skip=document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,button[class*="skip"]'); if(skip) skip.click(); const ad=document.querySelector('.ad-showing,.ytp-ad-player-overlay,[class*="ad-interrupting"]'); const v=document.querySelector('video'); if(ad&&v){ v.muted=true; v.playbackRate=16; const s=document.querySelector('.ytp-ad-skip-button,.ytp-skip-ad-button'); if(s) s.click(); } if(!ad&&v&&v.playbackRate>2){ v.playbackRate=1; v.muted=false; } }catch(e){} },800); })();"#;
+                view.run_javascript(adskip, None::<&gtk::gio::Cancellable>, |_| {});
             }
             _ => {}
         });
