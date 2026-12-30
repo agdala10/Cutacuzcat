@@ -76,6 +76,8 @@ version = "0.1.0"
 dependencies = [
  "gtk",
  "javascriptcore-rs",
+ "nova-net",
+ "nova-shield",
  "serde",
  "serde_json",
  "webkit2gtk",
@@ -421,6 +423,22 @@ checksum = "488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a"
 dependencies = [
  "autocfg",
 ]
+
+[[package]]
+name = "nova-common"
+version = "0.1.0"
+
+[[package]]
+name = "nova-net"
+version = "0.1.0"
+dependencies = [
+ "nova-common",
+ "nova-shield",
+]
+
+[[package]]
+name = "nova-shield"
+version = "0.1.0"
 
 [[package]]
 name = "once_cell"

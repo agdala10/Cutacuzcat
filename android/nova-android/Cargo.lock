@@ -320,6 +320,7 @@ dependencies = [
  "nova-net",
  "nova-paint",
  "nova-render",
+ "nova-shield",
  "nova-style",
 ]
 
