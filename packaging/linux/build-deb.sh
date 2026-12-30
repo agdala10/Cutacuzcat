@@ -7,9 +7,11 @@ VER=0.1.0
 ARCH=$(dpkg --print-architecture)
 PKGDIR=/tmp/cutacuzcat_${VER}_${ARCH}
 rm -rf "$PKGDIR"
-mkdir -p "$PKGDIR/DEBIAN" "$PKGDIR/usr/bin" "$PKGDIR/usr/share/applications" "$PKGDIR/usr/share/icons/hicolor/256x256/apps" "$PKGDIR/usr/share/pixmaps" "$PKGDIR/usr/share/doc/cutacuzcat" "$PKGDIR/usr/share/cutacuzcat/pdfjs"
+mkdir -p "$PKGDIR/DEBIAN" "$PKGDIR/usr/bin" "$PKGDIR/usr/share/applications" "$PKGDIR/usr/share/icons/hicolor/256x256/apps" "$PKGDIR/usr/share/icons/hicolor/128x128/apps" "$PKGDIR/usr/share/icons/hicolor/64x64/apps" "$PKGDIR/usr/share/pixmaps" "$PKGDIR/usr/share/doc/cutacuzcat" "$PKGDIR/usr/share/cutacuzcat/pdfjs"
 cp target/release/cutacuzcat "$PKGDIR/usr/bin/"
 cp assets/logo.png "$PKGDIR/usr/share/icons/hicolor/256x256/apps/cutacuzcat.png"
+cp assets/logo.png "$PKGDIR/usr/share/icons/hicolor/128x128/apps/cutacuzcat.png"
+cp assets/logo.png "$PKGDIR/usr/share/icons/hicolor/64x64/apps/cutacuzcat.png"
 cp assets/logo.png "$PKGDIR/usr/share/pixmaps/cutacuzcat.png"
 cp README.md "$PKGDIR/usr/share/doc/cutacuzcat/" || true
 cp packaging/linux/cutacuzcat.desktop "$PKGDIR/usr/share/applications/cutacuzcat.desktop"

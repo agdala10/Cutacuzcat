@@ -2,7 +2,7 @@
 Name=Cutacuzcat
 Comment=Navegador web liviano y seguro
 Exec=cutacuzcat
-Icon=cutacuzcat
+Icon=/usr/share/pixmaps/cutacuzcat.png
 Terminal=false
 Type=Application
 Categories=Network;WebBrowser;
