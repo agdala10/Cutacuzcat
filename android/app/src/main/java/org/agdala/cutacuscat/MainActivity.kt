@@ -284,7 +284,9 @@ class MainActivity : AppCompatActivity() {
                 val lower = url.lowercase()
                 // No bloquear reproducción de video legítima
                 val isMediaStream = (lower.contains("googlevideo.com/videoplayback") && !lower.contains("adformat=") && !lower.contains("&ctier=") && !lower.contains("&oad="))
-                val blocked = !isMediaStream && ((state.adBlocker && UrlUtils.isBlocked(url)) || (try { NovaBridge.shouldBlock(url) } catch (_: Throwable) { false }))
+                // YouTube: no bloquear a nivel red (causa pantalla negra/timeout 36s). El JS salta el anuncio al instante.
+                val isYouTube = lower.contains("youtube.com") || lower.contains("googlevideo.com") || lower.contains("ytimg.com") || lower.contains("ggpht.com")
+                val blocked = !isMediaStream && !isYouTube && ((state.adBlocker && UrlUtils.isBlocked(url)) || (try { NovaBridge.shouldBlock(url) } catch (_: Throwable) { false }))
                 if (blocked) {
                     // bloqueo sigiloso (sin cambiar luces por cada request)
                     return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
