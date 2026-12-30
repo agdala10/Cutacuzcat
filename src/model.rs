@@ -198,6 +198,9 @@ fn default_true() -> bool {
     true
 }
 
+fn default_eq_preset() -> String { "Flat".to_string() }
+fn default_eq_gain() -> f64 { 1.0 }
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SavedData {
     pub profiles: Vec<Profile>,
@@ -222,6 +225,14 @@ pub struct SavedData {
     pub notes: Vec<Note>,
     #[serde(default)]
     pub addons: Vec<Addon>,
+    #[serde(default)]
+    pub eq_enabled: bool,
+    #[serde(default = "default_eq_preset")]
+    pub eq_preset: String,
+    #[serde(default)]
+    pub eq_extra_volume: bool,
+    #[serde(default = "default_eq_gain")]
+    pub eq_gain: f64,
 }
 
 impl Default for SavedData {
@@ -280,6 +291,10 @@ impl Default for SavedData {
             password_manager: true,
             notes: Vec::new(),
             addons: Vec::new(),
+            eq_enabled: false,
+            eq_preset: "Flat".to_string(),
+            eq_extra_volume: false,
+            eq_gain: 1.0,
         }
     }
 }
@@ -342,6 +357,10 @@ pub struct Shared {
     pub default_context: WebContext,
     pub notes: Vec<Note>,
     pub addons: Vec<Addon>,
+    pub eq_enabled: bool,
+    pub eq_preset: String,
+    pub eq_extra_volume: bool,
+    pub eq_gain: f64,
 }
 
 pub fn persist_shared(state: &Shared) {
@@ -362,6 +381,10 @@ pub fn persist_shared(state: &Shared) {
         password_manager: state.password_manager,
         notes: state.notes.clone(),
         addons: state.addons.clone(),
+        eq_enabled: state.eq_enabled,
+        eq_preset: state.eq_preset.clone(),
+        eq_extra_volume: state.eq_extra_volume,
+        eq_gain: state.eq_gain,
     };
     if let Ok(json) = serde_json::to_string_pretty(&data) {
         let _ = std::fs::write(&path, json);
@@ -408,6 +431,9 @@ pub struct Ui {
     pub download_indicator: gtk::DrawingArea,
     pub addons_button: Button,
     pub ai_indicator: Label,
+    pub toolbar: GtkBox,
+    pub tab_bar: GtkBox,
+    pub status_bar: GtkBox,
 }
 
 pub struct Tab {

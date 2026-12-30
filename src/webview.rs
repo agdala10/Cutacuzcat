@@ -290,6 +290,39 @@ fn connect_tab_webview(
         true
     });
 
+    // Fullscreen de video/contenido (no solo ventana).
+    {
+        let st = state.clone();
+        webview.connect_enter_fullscreen(move |_wv| {
+            let s = st.borrow();
+            if let Some(ui) = &s.ui {
+                ui.toolbar.set_visible(false);
+                ui.tab_bar.set_visible(false);
+                ui.bookmarks_bar.set_visible(false);
+                ui.status_bar.set_visible(false);
+                ui.find_bar.set_visible(false);
+            }
+            if let Some(win) = &s.window {
+                win.fullscreen();
+            }
+            true
+        });
+    }
+    {
+        let st = state.clone();
+        webview.connect_leave_fullscreen(move |_wv| {
+            let s = st.borrow();
+            if let Some(win) = &s.window { win.unfullscreen(); }
+            if let Some(ui) = &s.ui {
+                ui.toolbar.set_visible(true);
+                ui.tab_bar.set_visible(true);
+                ui.bookmarks_bar.set_visible(true);
+                ui.status_bar.set_visible(true);
+            }
+            true
+        });
+    }
+
     // Seguridad: permitir solo esquemas seguros. Los enlaces que piden una
     // ventana nueva (target=_blank) se abren como pestana nueva.
     {
@@ -428,6 +461,15 @@ fn connect_tab_webview(
                     sync_ui(&st);
                 }
                 record_history(&st, &uri, &title);
+                // Aplicar ecualizador en páginas con audio/video
+                let (enabled, preset, extra, gain) = {
+                    let s = st.borrow();
+                    let sh = s.shared.borrow();
+                    (sh.eq_enabled, sh.eq_preset.clone(), sh.eq_extra_volume, sh.eq_gain)
+                };
+                let (preset, extra, gain) = if enabled { (preset, extra, gain) } else { ("Flat".to_string(), false, 1.0) };
+                let script = eq_script(&preset, extra, gain);
+                view.run_javascript(&script, None::<&gtk::gio::Cancellable>, |_| {});
             }
             _ => {}
         });
@@ -655,6 +697,53 @@ fn compose_title(title: &str, is_private: bool) -> String {
         format!("{title} — Cutacuzcat (Privada)")
     } else {
         format!("{title} — Cutacuzcat")
+    }
+}
+
+pub fn eq_script(preset: &str, extra: bool, gain: f64) -> String {
+    let preset = preset.replace('"', "");
+    let extra = if extra { "true" } else { "false" };
+    format!(r#"(function(){{
+ const preset="{preset}";
+ const extra={extra};
+ const gain={gain};
+ const presets={{Flat:[0,0,0],Rock:[4,2,-1],Metal:[5,3,0],Hiphop:[5,-1,3],Pop:[-1,2,4],Jazz:[3,1,-2],Clasica:[2,0,3],Voz:[-1,3,4]}};
+ const p=presets[preset]||presets.Flat;
+ function apply(){{
+  document.querySelectorAll('audio,video').forEach(el=>{{
+    try{{
+      const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!el.__ccEq){{
+        const ctx=new AC(); const src=ctx.createMediaElementSource(el);
+        const bass=ctx.createBiquadFilter(); bass.type='lowshelf'; bass.frequency.value=200;
+        const mid=ctx.createBiquadFilter(); mid.type='peaking'; mid.frequency.value=1000; mid.Q.value=1;
+        const treble=ctx.createBiquadFilter(); treble.type='highshelf'; treble.frequency.value=3000;
+        const gainN=ctx.createGain();
+        src.connect(bass); bass.connect(mid); mid.connect(treble); treble.connect(gainN); gainN.connect(ctx.destination);
+        el.__ccEq={{ctx,bass,mid,treble,gainN}};
+      }}
+      const eq=el.__ccEq; eq.bass.gain.value=p[0]; eq.mid.gain.value=p[1]; eq.treble.gain.value=p[2];
+      eq.gainN.gain.value = extra ? gain : Math.min(gain,1.0);
+      if(eq.ctx.state==='suspended') eq.ctx.resume().catch(()=>{{}});
+    }}catch(e){{}}
+  }});
+ }}
+ apply(); setTimeout(apply,1000); setTimeout(apply,3000);
+}})();"#, preset=preset, extra=extra, gain=gain)
+}
+
+pub fn apply_equalizer_to_all(shared: &SharedRef) {
+    let (enabled, preset, extra, gain) = {
+        let s = shared.borrow();
+        (s.eq_enabled, s.eq_preset.clone(), s.eq_extra_volume, s.eq_gain)
+    };
+    let (preset, extra, gain) = if enabled { (preset, extra, gain) } else { ("Flat".to_string(), false, 1.0) };
+    let script = eq_script(&preset, extra, gain);
+    for win in live_windows(shared) {
+        let views: Vec<WebView> = { win.borrow().tabs.iter().map(|t| t.webview.clone()).collect() };
+        for webview in views {
+            webview.run_javascript(&script, None::<&gtk::gio::Cancellable>, |_| {});
+        }
     }
 }
 

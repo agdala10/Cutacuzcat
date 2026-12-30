@@ -110,6 +110,21 @@ pub fn build_main_menu(state: &Rc<RefCell<BrowserWindow>>) -> Menu {
         menu.append(&item);
     }
 
+    {
+        let item = menu_item("multimedia-volume-control-symbolic", "Ecualizador / Volumen", None);
+        let st = state.clone();
+        item.connect_activate(move |_| {
+            let (shared, window) = {
+                let s = st.borrow();
+                (s.shared.clone(), s.window.clone())
+            };
+            if let Some(window) = window {
+                crate::dialogs::open_equalizer_dialog(&shared, &window);
+            }
+        });
+        menu.append(&item);
+    }
+
     menu.append(&SeparatorMenuItem::new());
 
     // --- Historial, marcadores y descargas ---

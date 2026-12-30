@@ -84,6 +84,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         default_context: default_context.clone(),
         notes: saved.notes,
         addons: saved.addons,
+        eq_enabled: saved.eq_enabled,
+        eq_preset: saved.eq_preset,
+        eq_extra_volume: saved.eq_extra_volume,
+        eq_gain: saved.eq_gain,
     }));
     configure_context(&default_context, &shared, false);
 
@@ -505,6 +509,9 @@ pub(crate) fn create_browser_window(
         download_indicator: download_indicator.clone(),
         addons_button: addons_button.clone(),
         ai_indicator: ai_indicator.clone(),
+        toolbar: toolbar.clone(),
+        tab_bar: tab_bar.clone(),
+        status_bar: status_bar.clone(),
     };
     {
         let mut s = state.borrow_mut();

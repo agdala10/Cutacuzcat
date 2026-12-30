@@ -20,11 +20,15 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.ArrayAdapter
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.PopupMenu
+import android.widget.SeekBar
+import android.widget.Spinner
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -251,6 +255,7 @@ class MainActivity : AppCompatActivity() {
                     updateTitle()
                 }
                 injectCosmeticAdBlock(tab)
+                applyEqualizerToCurrentTab()
                 addHistory(tab)
             }
 
@@ -504,8 +509,9 @@ class MainActivity : AppCompatActivity() {
         menu.menu.add(0, 11, 6, "Gráfico cookies/historial")
         menu.menu.add(0, 5, 7, "Notas")
         menu.menu.add(0, 7, 8, "Configuración")
-        menu.menu.add(0, 8, 9, "Acerca de")
-        menu.menu.add(0, 9, 10, "Cerrar pestaña actual")
+        menu.menu.add(0, 12, 9, "Ecualizador / Volumen")
+        menu.menu.add(0, 8, 10, "Acerca de")
+        menu.menu.add(0, 9, 11, "Cerrar pestaña actual")
         menu.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 1 -> createTab(state.homePage, false)
@@ -517,11 +523,73 @@ class MainActivity : AppCompatActivity() {
                 5 -> startActivity(Intent(this, NotesActivity::class.java))
                 6 -> addBookmarkForCurrent()
                 7 -> startActivity(Intent(this, SettingsActivity::class.java))
+                12 -> showEqualizerDialog()
                 8 -> startActivity(Intent(this, AboutActivity::class.java))
                 9 -> currentTab()?.let { closeTab(it.id) }
             }
             true
         }
         menu.show()
+    }
+
+    private fun showEqualizerDialog() {
+        val prefs = getSharedPreferences("eq", MODE_PRIVATE)
+        val enabled = prefs.getBoolean("enabled", false)
+        val extra = prefs.getBoolean("extra", false)
+        val gain = prefs.getFloat("gain", 1.0f)
+        val preset = prefs.getString("preset", "Flat") ?: "Flat"
+        val presets = arrayOf("Flat","Rock","Metal","Hiphop","Pop","Jazz","Clasica","Voz")
+
+        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(40,24,40,8) }
+        val cbEnable = CheckBox(this).apply { text = "Activar ecualizador"; isChecked = enabled }
+        val cbExtra = CheckBox(this).apply { text = "Extra volumen (>100%)"; isChecked = extra }
+        val spinner = Spinner(this)
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, presets)
+        spinner.adapter = adapter
+        spinner.setSelection(presets.indexOf(preset).coerceAtLeast(0))
+        val gainLabel = TextView(this).apply { text = "Volumen: ${(gain*100).toInt()}% (1.0=100%, 2.0=200%)" }
+        val seek = SeekBar(this).apply { max = 150; progress = ((gain - 0.5f) * 100).toInt().coerceIn(0,150) }
+        seek.setOnSeekBarChangeListener(object: SeekBar.OnSeekBarChangeListener{
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                val g = 0.5f + (progress/100f)
+                gainLabel.text = "Volumen: ${(g*100).toInt()}% (1.0=100%, 2.0=200%)"
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
+        layout.addView(cbEnable)
+        layout.addView(TextView(this).apply { text = "Preset:" })
+        layout.addView(spinner)
+        layout.addView(cbExtra)
+        layout.addView(gainLabel)
+        layout.addView(seek)
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Ecualizador / Volumen")
+            .setView(layout)
+            .setNegativeButton("Cerrar", null)
+            .setPositiveButton("Aplicar") { _, _ ->
+                val g = 0.5f + (seek.progress/100f)
+                val p = spinner.selectedItem?.toString() ?: "Flat"
+                prefs.edit().putBoolean("enabled", cbEnable.isChecked)
+                    .putBoolean("extra", cbExtra.isChecked)
+                    .putFloat("gain", g)
+                    .putString("preset", p).apply()
+                applyEqualizerToCurrentTab()
+            }
+            .show()
+    }
+
+    private fun applyEqualizerToCurrentTab() {
+        val prefs = getSharedPreferences("eq", MODE_PRIVATE)
+        val enabled = prefs.getBoolean("enabled", false)
+        val extra = prefs.getBoolean("extra", false)
+        val gain = prefs.getFloat("gain", 1.0f)
+        val preset = prefs.getString("preset", "Flat") ?: "Flat"
+        val p = if (enabled) preset else "Flat"
+        val ex = if (enabled) extra else false
+        val g = if (enabled) gain else 1.0f
+        val js = "(function(){const preset='" + p + "';const extra=" + ex + ";const gain=" + g + ";const presets={Flat:[0,0,0],Rock:[4,2,-1],Metal:[5,3,0],Hiphop:[5,-1,3],Pop:[-1,2,4],Jazz:[3,1,-2],Clasica:[2,0,3],Voz:[-1,3,4]};const pr=presets[preset]||presets.Flat;function apply(){document.querySelectorAll('audio,video').forEach(el=>{try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!el.__ccEq){const ctx=new AC();const src=ctx.createMediaElementSource(el);const bass=ctx.createBiquadFilter();bass.type='lowshelf';bass.frequency.value=200;const mid=ctx.createBiquadFilter();mid.type='peaking';mid.frequency.value=1000;mid.Q.value=1;const treble=ctx.createBiquadFilter();treble.type='highshelf';treble.frequency.value=3000;const gainN=ctx.createGain();src.connect(bass);bass.connect(mid);mid.connect(treble);treble.connect(gainN);gainN.connect(ctx.destination);el.__ccEq={ctx,bass,mid,treble,gainN};}const eq=el.__ccEq;eq.bass.gain.value=pr[0];eq.mid.gain.value=pr[1];eq.treble.gain.value=pr[2];eq.gainN.gain.value=extra?gain:Math.min(gain,1.0);if(eq.ctx.state==='suspended')eq.ctx.resume().catch(()=>{});}catch(e){}});}apply();setTimeout(apply,1000);setTimeout(apply,3000);})();"
+        currentTab()?.webView?.evaluateJavascript(js, null)
     }
 }

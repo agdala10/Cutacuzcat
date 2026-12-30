@@ -2173,3 +2173,71 @@ fn fill_downloads_list(shared: &SharedRef, list: &GtkBox) {
     }
     list.show_all();
 }
+
+pub fn open_equalizer_dialog(shared: &SharedRef, parent: &Window) {
+    let dialog = Dialog::new();
+    dialog.set_title("Ecualizador / Volumen");
+    dialog.set_transient_for(Some(parent));
+    dialog.set_modal(true);
+    dialog.set_default_size(420, -1);
+    dialog.add_button("Cerrar", ResponseType::Close);
+    dialog.add_button("Aplicar", ResponseType::Ok);
+    dialog.set_default_response(ResponseType::Ok);
+
+    let area = dialog.content_area();
+    area.set_spacing(8);
+    area.set_border_width(16);
+
+    let (enabled, preset, extra, gain) = {
+        let s = shared.borrow();
+        (s.eq_enabled, s.eq_preset.clone(), s.eq_extra_volume, s.eq_gain)
+    };
+
+    let enable_cb = CheckButton::with_label("Activar ecualizador");
+    enable_cb.set_active(enabled);
+    let extra_cb = CheckButton::with_label("Extra volumen (>100%)");
+    extra_cb.set_active(extra);
+
+    let preset_combo = gtk::ComboBoxText::new();
+    for p in ["Flat","Rock","Metal","Hiphop","Pop","Jazz","Clasica","Voz"] {
+        preset_combo.append_text(p);
+    }
+    // select
+    let presets = ["Flat","Rock","Metal","Hiphop","Pop","Jazz","Clasica","Voz"];
+    let idx = presets.iter().position(|p| *p == preset.as_str()).unwrap_or(0) as u32;
+    preset_combo.set_active(Some(idx));
+
+    let gain_adj = gtk::Adjustment::new(if gain<=0.0{1.0}else{gain}, 0.5, 2.0, 0.05, 0.1, 0.0);
+    let gain_scale = gtk::Scale::new(Orientation::Horizontal, Some(&gain_adj));
+    gain_scale.set_digits(2);
+    gain_scale.set_hexpand(true);
+
+    area.pack_start(&enable_cb, false, false, 0);
+    area.pack_start(&Label::new(Some("Preset:")), false, false, 0);
+    area.pack_start(&preset_combo, false, false, 0);
+    area.pack_start(&extra_cb, false, false, 0);
+    area.pack_start(&Label::new(Some("Volumen (1.00 = 100%, hasta 2.00 = 200%)")), false, false, 0);
+    area.pack_start(&gain_scale, false, false, 0);
+    let hint = Label::new(Some("Funciona en audio/video HTML5 (WebAudio). Los cambios se aplican al pulsar Aplicar."));
+    hint.set_wrap(true); hint.set_halign(Align::Start); style_class(&hint, "dim");
+    area.pack_start(&hint, false, false, 4);
+
+    let shared_c = shared.clone();
+    let dialog_c = dialog.clone();
+    dialog.connect_response(move |_, resp| {
+        if resp == ResponseType::Ok {
+            let mut s = shared_c.borrow_mut();
+            s.eq_enabled = enable_cb.is_active();
+            s.eq_preset = preset_combo.active_text().map(|t| t.to_string()).unwrap_or_else(|| "Flat".into());
+            s.eq_extra_volume = extra_cb.is_active();
+            s.eq_gain = gain_scale.value();
+            persist_shared(&s);
+            drop(s);
+            crate::webview::apply_equalizer_to_all(&shared_c);
+        }
+        dialog_c.close();
+    });
+
+    dialog.show_all();
+    dialog.present();
+}
