@@ -14,3 +14,4 @@ nova-style = { path = "../../../nova-engine/crates/nova-style" }
 nova-layout = { path = "../../../nova-engine/crates/nova-layout" }
 nova-paint = { path = "../../../nova-engine/crates/nova-paint" }
 nova-net = { path = "../../../nova-engine/crates/nova-net" }
+nova-shield = { path = "../../../nova-engine/crates/nova-shield" }

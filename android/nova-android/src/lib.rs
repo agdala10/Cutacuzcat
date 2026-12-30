@@ -47,3 +47,15 @@ pub extern "system" fn Java_org_agdala_cutacuscat_NovaBridge_lastInfo(
     let s = LAST_INFO.lock().map(|g| g.clone()).unwrap_or_default();
     env.new_string(s).unwrap().into_raw()
 }
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_agdala_cutacuscat_NovaBridge_shouldBlock(
+    mut env: JNIEnv,
+    _class: JClass,
+    url: JString,
+) -> jni::sys::jboolean {
+    let url: String = env.get_string(&url).map(|s| s.into()).unwrap_or_default();
+    let mut shield = nova_shield::ShieldCore::default();
+    let d = shield.evaluate_url(&url);
+    if d.blocked { 1 } else { 0 }
+}

@@ -271,7 +271,9 @@ class MainActivity : AppCompatActivity() {
 
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val url = request.url.toString()
-                if (state.adBlocker && UrlUtils.isBlocked(url)) {
+                val blocked = (state.adBlocker && UrlUtils.isBlocked(url)) || (try { NovaBridge.shouldBlock(url) } catch (_: Throwable) { false })
+                if (blocked) {
+                    runOnUiThread { if (tab.id == activeTabId) setAiState("working") }
                     return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
                 }
                 return super.shouldInterceptRequest(view, request)
