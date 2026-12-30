@@ -2179,7 +2179,7 @@ pub fn open_equalizer_dialog(shared: &SharedRef, parent: &Window) {
     dialog.set_title("Ecualizador / Volumen");
     dialog.set_transient_for(Some(parent));
     dialog.set_modal(true);
-    dialog.set_default_size(420, -1);
+    dialog.set_default_size(460, -1);
     dialog.add_button("Cerrar", ResponseType::Close);
     dialog.add_button("Aplicar", ResponseType::Ok);
     dialog.set_default_response(ResponseType::Ok);
@@ -2188,9 +2188,9 @@ pub fn open_equalizer_dialog(shared: &SharedRef, parent: &Window) {
     area.set_spacing(8);
     area.set_border_width(16);
 
-    let (enabled, preset, extra, gain) = {
+    let (enabled, preset, extra, gain, bass, mid, treble) = {
         let s = shared.borrow();
-        (s.eq_enabled, s.eq_preset.clone(), s.eq_extra_volume, s.eq_gain)
+        (s.eq_enabled, s.eq_preset.clone(), s.eq_extra_volume, s.eq_gain, s.eq_bass, s.eq_mid, s.eq_treble)
     };
 
     let enable_cb = CheckButton::with_label("Activar ecualizador");
@@ -2199,26 +2199,49 @@ pub fn open_equalizer_dialog(shared: &SharedRef, parent: &Window) {
     extra_cb.set_active(extra);
 
     let preset_combo = gtk::ComboBoxText::new();
-    for p in ["Flat","Rock","Metal","Hiphop","Pop","Jazz","Clasica","Voz"] {
-        preset_combo.append_text(p);
-    }
-    // select
-    let presets = ["Flat","Rock","Metal","Hiphop","Pop","Jazz","Clasica","Voz"];
+    let presets = ["Flat","Rock","Metal","Hiphop","Pop","Jazz","Clasica","Voz","Manual"];
+    for p in presets { preset_combo.append_text(p); }
     let idx = presets.iter().position(|p| *p == preset.as_str()).unwrap_or(0) as u32;
     preset_combo.set_active(Some(idx));
 
     let gain_adj = gtk::Adjustment::new(if gain<=0.0{1.0}else{gain}, 0.5, 2.0, 0.05, 0.1, 0.0);
     let gain_scale = gtk::Scale::new(Orientation::Horizontal, Some(&gain_adj));
-    gain_scale.set_digits(2);
-    gain_scale.set_hexpand(true);
+    gain_scale.set_digits(2); gain_scale.set_hexpand(true);
+
+    // Barras manuales
+    let bars_box = GtkBox::new(Orientation::Vertical, 6);
+    let bass_adj = gtk::Adjustment::new(bass, -10.0, 10.0, 0.5, 1.0, 0.0);
+    let mid_adj = gtk::Adjustment::new(mid, -10.0, 10.0, 0.5, 1.0, 0.0);
+    let treble_adj = gtk::Adjustment::new(treble, -10.0, 10.0, 0.5, 1.0, 0.0);
+    let bass_scale = gtk::Scale::new(Orientation::Horizontal, Some(&bass_adj)); bass_scale.set_digits(1);
+    let mid_scale = gtk::Scale::new(Orientation::Horizontal, Some(&mid_adj)); mid_scale.set_digits(1);
+    let treble_scale = gtk::Scale::new(Orientation::Horizontal, Some(&treble_adj)); treble_scale.set_digits(1);
+    bars_box.pack_start(&Label::new(Some("Graves (Bass)")), false, false, 0);
+    bars_box.pack_start(&bass_scale, false, false, 0);
+    bars_box.pack_start(&Label::new(Some("Medios (Mid)")), false, false, 0);
+    bars_box.pack_start(&mid_scale, false, false, 0);
+    bars_box.pack_start(&Label::new(Some("Agudos (Treble)")), false, false, 0);
+    bars_box.pack_start(&treble_scale, false, false, 0);
+    bars_box.set_visible(preset == "Manual");
+
+    let toggle_bars = Button::with_label("Mostrar/Ocultar barras manuales");
+    let bars_box_c = bars_box.clone();
+    let preset_combo_c = preset_combo.clone();
+    toggle_bars.connect_clicked(move |_| {
+        let visible = !bars_box_c.is_visible();
+        bars_box_c.set_visible(visible);
+        if visible { preset_combo_c.set_active(Some(8)); } // Manual
+    });
 
     area.pack_start(&enable_cb, false, false, 0);
     area.pack_start(&Label::new(Some("Preset:")), false, false, 0);
     area.pack_start(&preset_combo, false, false, 0);
+    area.pack_start(&toggle_bars, false, false, 0);
+    area.pack_start(&bars_box, false, false, 0);
     area.pack_start(&extra_cb, false, false, 0);
     area.pack_start(&Label::new(Some("Volumen (1.00 = 100%, hasta 2.00 = 200%)")), false, false, 0);
     area.pack_start(&gain_scale, false, false, 0);
-    let hint = Label::new(Some("Funciona en audio/video HTML5 (WebAudio). Los cambios se aplican al pulsar Aplicar."));
+    let hint = Label::new(Some("Activa el ecualizador y pulsa Aplicar. Las barras manuales permiten configurar Graves/Medios/Agudos."));
     hint.set_wrap(true); hint.set_halign(Align::Start); style_class(&hint, "dim");
     area.pack_start(&hint, false, false, 4);
 
@@ -2231,6 +2254,9 @@ pub fn open_equalizer_dialog(shared: &SharedRef, parent: &Window) {
             s.eq_preset = preset_combo.active_text().map(|t| t.to_string()).unwrap_or_else(|| "Flat".into());
             s.eq_extra_volume = extra_cb.is_active();
             s.eq_gain = gain_scale.value();
+            s.eq_bass = bass_scale.value();
+            s.eq_mid = mid_scale.value();
+            s.eq_treble = treble_scale.value();
             persist_shared(&s);
             drop(s);
             crate::webview::apply_equalizer_to_all(&shared_c);
@@ -2239,5 +2265,7 @@ pub fn open_equalizer_dialog(shared: &SharedRef, parent: &Window) {
     });
 
     dialog.show_all();
+    // ocultar barras si no es manual
+    if preset != "Manual" { bars_box.set_visible(false); }
     dialog.present();
 }

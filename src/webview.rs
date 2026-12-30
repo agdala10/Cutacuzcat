@@ -462,13 +462,13 @@ fn connect_tab_webview(
                 }
                 record_history(&st, &uri, &title);
                 // Aplicar ecualizador solo si el usuario lo activó (evita romper audio por CORS/WebAudio)
-                let (enabled, preset, extra, gain) = {
+                let (enabled, preset, extra, gain, bass, mid, treble) = {
                     let s = st.borrow();
                     let sh = s.shared.borrow();
-                    (sh.eq_enabled, sh.eq_preset.clone(), sh.eq_extra_volume, sh.eq_gain)
+                    (sh.eq_enabled, sh.eq_preset.clone(), sh.eq_extra_volume, sh.eq_gain, sh.eq_bass, sh.eq_mid, sh.eq_treble)
                 };
                 if enabled {
-                    let script = eq_script(&preset, extra, gain);
+                    let script = eq_script(&preset, extra, gain, bass, mid, treble);
                     view.run_javascript(&script, None::<&gtk::gio::Cancellable>, |_| {});
                 }
                 // Anti-anuncios video (YouTube/otros) - salto cosmético
@@ -704,15 +704,16 @@ fn compose_title(title: &str, is_private: bool) -> String {
     }
 }
 
-pub fn eq_script(preset: &str, extra: bool, gain: f64) -> String {
+pub fn eq_script(preset: &str, extra: bool, gain: f64, bass: f64, mid: f64, treble: f64) -> String {
     let preset = preset.replace('"', "");
     let extra = if extra { "true" } else { "false" };
     format!(r#"(function(){{
  const preset="{preset}";
  const extra={extra};
  const gain={gain};
- const presets={{Flat:[0,0,0],Rock:[4,2,-1],Metal:[5,3,0],Hiphop:[5,-1,3],Pop:[-1,2,4],Jazz:[3,1,-2],Clasica:[2,0,3],Voz:[-1,3,4]}};
- const p=presets[preset]||presets.Flat;
+ const custom=[{bass},{mid},{treble}];
+ const presets={{Flat:[0,0,0],Rock:[4,2,-1],Metal:[5,3,0],Hiphop:[5,-1,3],Pop:[-1,2,4],Jazz:[3,1,-2],Clasica:[2,0,3],Voz:[-1,3,4],Manual:custom}};
+ const p=presets[preset]||custom;
  function apply(){{
   document.querySelectorAll('audio,video').forEach(el=>{{
     try{{
@@ -733,16 +734,16 @@ pub fn eq_script(preset: &str, extra: bool, gain: f64) -> String {
   }});
  }}
  apply(); setTimeout(apply,1000); setTimeout(apply,3000);
-}})();"#, preset=preset, extra=extra, gain=gain)
+}})();"#, preset=preset, extra=extra, gain=gain, bass=bass, mid=mid, treble=treble)
 }
 
 pub fn apply_equalizer_to_all(shared: &SharedRef) {
-    let (enabled, preset, extra, gain) = {
+    let (enabled, preset, extra, gain, bass, mid, treble) = {
         let s = shared.borrow();
-        (s.eq_enabled, s.eq_preset.clone(), s.eq_extra_volume, s.eq_gain)
+        (s.eq_enabled, s.eq_preset.clone(), s.eq_extra_volume, s.eq_gain, s.eq_bass, s.eq_mid, s.eq_treble)
     };
-    let (preset, extra, gain) = if enabled { (preset, extra, gain) } else { ("Flat".to_string(), false, 1.0) };
-    let script = eq_script(&preset, extra, gain);
+    let (preset, extra, gain, bass, mid, treble) = if enabled { (preset, extra, gain, bass, mid, treble) } else { ("Flat".to_string(), false, 1.0, 0.0, 0.0, 0.0) };
+    let script = eq_script(&preset, extra, gain, bass, mid, treble);
     for win in live_windows(shared) {
         let views: Vec<WebView> = { win.borrow().tabs.iter().map(|t| t.webview.clone()).collect() };
         for webview in views {

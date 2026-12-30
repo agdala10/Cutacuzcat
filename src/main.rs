@@ -88,6 +88,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         eq_preset: saved.eq_preset,
         eq_extra_volume: saved.eq_extra_volume,
         eq_gain: saved.eq_gain,
+        eq_bass: saved.eq_bass,
+        eq_mid: saved.eq_mid,
+        eq_treble: saved.eq_treble,
     }));
     configure_context(&default_context, &shared, false);
 

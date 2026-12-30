@@ -233,6 +233,12 @@ pub struct SavedData {
     pub eq_extra_volume: bool,
     #[serde(default = "default_eq_gain")]
     pub eq_gain: f64,
+    #[serde(default)]
+    pub eq_bass: f64,
+    #[serde(default)]
+    pub eq_mid: f64,
+    #[serde(default)]
+    pub eq_treble: f64,
 }
 
 impl Default for SavedData {
@@ -295,6 +301,9 @@ impl Default for SavedData {
             eq_preset: "Flat".to_string(),
             eq_extra_volume: false,
             eq_gain: 1.0,
+            eq_bass: 0.0,
+            eq_mid: 0.0,
+            eq_treble: 0.0,
         }
     }
 }
@@ -361,6 +370,9 @@ pub struct Shared {
     pub eq_preset: String,
     pub eq_extra_volume: bool,
     pub eq_gain: f64,
+    pub eq_bass: f64,
+    pub eq_mid: f64,
+    pub eq_treble: f64,
 }
 
 pub fn persist_shared(state: &Shared) {
@@ -385,6 +397,9 @@ pub fn persist_shared(state: &Shared) {
         eq_preset: state.eq_preset.clone(),
         eq_extra_volume: state.eq_extra_volume,
         eq_gain: state.eq_gain,
+        eq_bass: state.eq_bass,
+        eq_mid: state.eq_mid,
+        eq_treble: state.eq_treble,
     };
     if let Ok(json) = serde_json::to_string_pretty(&data) {
         let _ = std::fs::write(&path, json);

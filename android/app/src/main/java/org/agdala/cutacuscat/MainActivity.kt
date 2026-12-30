@@ -541,7 +541,10 @@ class MainActivity : AppCompatActivity() {
         val extra = prefs.getBoolean("extra", false)
         val gain = prefs.getFloat("gain", 1.0f)
         val preset = prefs.getString("preset", "Flat") ?: "Flat"
-        val presets = arrayOf("Flat","Rock","Metal","Hiphop","Pop","Jazz","Clasica","Voz")
+        val bass = prefs.getFloat("bass", 0f)
+        val mid = prefs.getFloat("mid", 0f)
+        val treble = prefs.getFloat("treble", 0f)
+        val presets = arrayOf("Flat","Rock","Metal","Hiphop","Pop","Jazz","Clasica","Voz","Manual")
 
         val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(40,24,40,8) }
         val cbEnable = CheckBox(this).apply { text = "Activar ecualizador"; isChecked = enabled }
@@ -560,9 +563,36 @@ class MainActivity : AppCompatActivity() {
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
+
+        // Barras manuales
+        val barsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = if (preset=="Manual") android.view.View.VISIBLE else android.view.View.GONE }
+        fun mkBand(label:String, value:Float): Pair<SeekBar, TextView> {
+            val tv = TextView(this).apply { text = "$label: ${value.toInt()} dB" }
+            val sb = SeekBar(this).apply { max = 20; progress = (value + 10).toInt().coerceIn(0,20) }
+            sb.setOnSeekBarChangeListener(object: SeekBar.OnSeekBarChangeListener{
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) { tv.text = "$label: ${progress-10} dB" }
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+            })
+            barsBox.addView(tv); barsBox.addView(sb)
+            return Pair(sb,tv)
+        }
+        val (bassSeek, _) = mkBand("Graves (Bass)", bass)
+        val (midSeek, _) = mkBand("Medios (Mid)", mid)
+        val (trebleSeek, _) = mkBand("Agudos (Treble)", treble)
+
+        val toggleBars = android.widget.Button(this).apply { text = "Mostrar/Ocultar barras manuales" }
+        toggleBars.setOnClickListener {
+            val show = barsBox.visibility != android.view.View.VISIBLE
+            barsBox.visibility = if (show) android.view.View.VISIBLE else android.view.View.GONE
+            if (show) spinner.setSelection(presets.indexOf("Manual"))
+        }
+
         layout.addView(cbEnable)
         layout.addView(TextView(this).apply { text = "Preset:" })
         layout.addView(spinner)
+        layout.addView(toggleBars)
+        layout.addView(barsBox)
         layout.addView(cbExtra)
         layout.addView(gainLabel)
         layout.addView(seek)
@@ -577,7 +607,11 @@ class MainActivity : AppCompatActivity() {
                 prefs.edit().putBoolean("enabled", cbEnable.isChecked)
                     .putBoolean("extra", cbExtra.isChecked)
                     .putFloat("gain", g)
-                    .putString("preset", p).apply()
+                    .putString("preset", p)
+                    .putFloat("bass", (bassSeek.progress - 10).toFloat())
+                    .putFloat("mid", (midSeek.progress - 10).toFloat())
+                    .putFloat("treble", (trebleSeek.progress - 10).toFloat())
+                    .apply()
                 applyEqualizerToCurrentTab()
             }
             .show()
@@ -589,10 +623,16 @@ class MainActivity : AppCompatActivity() {
         val extra = prefs.getBoolean("extra", false)
         val gain = prefs.getFloat("gain", 1.0f)
         val preset = prefs.getString("preset", "Flat") ?: "Flat"
+        val bass = prefs.getFloat("bass", 0f)
+        val mid = prefs.getFloat("mid", 0f)
+        val treble = prefs.getFloat("treble", 0f)
         val p = if (enabled) preset else "Flat"
         val ex = if (enabled) extra else false
         val g = if (enabled) gain else 1.0f
-        val js = "(function(){const preset='" + p + "';const extra=" + ex + ";const gain=" + g + ";const presets={Flat:[0,0,0],Rock:[4,2,-1],Metal:[5,3,0],Hiphop:[5,-1,3],Pop:[-1,2,4],Jazz:[3,1,-2],Clasica:[2,0,3],Voz:[-1,3,4]};const pr=presets[preset]||presets.Flat;function apply(){document.querySelectorAll('audio,video').forEach(el=>{try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!el.__ccEq){const ctx=new AC();const src=ctx.createMediaElementSource(el);const bass=ctx.createBiquadFilter();bass.type='lowshelf';bass.frequency.value=200;const mid=ctx.createBiquadFilter();mid.type='peaking';mid.frequency.value=1000;mid.Q.value=1;const treble=ctx.createBiquadFilter();treble.type='highshelf';treble.frequency.value=3000;const gainN=ctx.createGain();src.connect(bass);bass.connect(mid);mid.connect(treble);treble.connect(gainN);gainN.connect(ctx.destination);el.__ccEq={ctx,bass,mid,treble,gainN};}const eq=el.__ccEq;eq.bass.gain.value=pr[0];eq.mid.gain.value=pr[1];eq.treble.gain.value=pr[2];eq.gainN.gain.value=extra?gain:Math.min(gain,1.0);if(eq.ctx.state==='suspended')eq.ctx.resume().catch(()=>{});}catch(e){}});}apply();setTimeout(apply,1000);setTimeout(apply,3000);})();"
+        val b = if (enabled) bass else 0f
+        val m = if (enabled) mid else 0f
+        val t = if (enabled) treble else 0f
+        val js = "(function(){const preset='" + p + "';const extra=" + ex + ";const gain=" + g + ";const custom=[" + b + "," + m + "," + t + "];const presets={Flat:[0,0,0],Rock:[4,2,-1],Metal:[5,3,0],Hiphop:[5,-1,3],Pop:[-1,2,4],Jazz:[3,1,-2],Clasica:[2,0,3],Voz:[-1,3,4],Manual:custom};const pr=presets[preset]||custom;function apply(){document.querySelectorAll('audio,video').forEach(el=>{try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!el.__ccEq){const ctx=new AC();const src=ctx.createMediaElementSource(el);const bass=ctx.createBiquadFilter();bass.type='lowshelf';bass.frequency.value=200;const mid=ctx.createBiquadFilter();mid.type='peaking';mid.frequency.value=1000;mid.Q.value=1;const treble=ctx.createBiquadFilter();treble.type='highshelf';treble.frequency.value=3000;const gainN=ctx.createGain();src.connect(bass);bass.connect(mid);mid.connect(treble);treble.connect(gainN);gainN.connect(ctx.destination);el.__ccEq={ctx,bass,mid,treble,gainN};}const eq=el.__ccEq;eq.bass.gain.value=pr[0];eq.mid.gain.value=pr[1];eq.treble.gain.value=pr[2];eq.gainN.gain.value=extra?gain:Math.min(gain,1.0);if(eq.ctx.state==='suspended')eq.ctx.resume().catch(()=>{});}catch(e){}});}apply();setTimeout(apply,1000);setTimeout(apply,3000);})();"
         currentTab()?.webView?.evaluateJavascript(js, null)
     }
 }
