@@ -36,7 +36,7 @@ class AboutActivity : AppCompatActivity() {
             setTextColor(resources.getColor(R.color.cc_accent, theme))
         }
         val version = TextView(this).apply {
-            text = "Versión 0.1.0 (Android)\nDiseñado por Agdala (2026, El Salvador)"
+            text = "Versión 0.1.0 (Android)\nMotor: Nova Motor (creado desde cero para optimizar todo a un 100%)\nPowered by Agdala · Diseñado por Agdala (2026, El Salvador)"
             textSize = 14f
             setTextColor(resources.getColor(R.color.cc_text_dim, theme))
             setPadding(0, 8, 0, 24)
@@ -44,6 +44,12 @@ class AboutActivity : AppCompatActivity() {
         val body = TextView(this).apply {
             text = """
 Cutacuzcat es un navegador web nuevo, independiente y diferente. Liviano, seguro, rápido y fácil de usar, con poca RAM.
+
+Motor Nova (nuevo, creado desde cero):
+• Broker + renderer aislado por procesos/IPC para seguridad y estabilidad.
+• Límites de RAM y carga ligera para optimizar rendimiento.
+• Módulos de red/JS/render/seguridad (NovaShield) para navegar más rápido y seguro.
+• Objetivo: optimizar todo a un 100% (rendimiento, RAM y seguridad).
 
 Características (misma base que la versión de escritorio):
 • Navegación por pestañas (nueva pestaña, cerrar, cambiar).

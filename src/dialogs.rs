@@ -944,10 +944,23 @@ pub fn open_about_dialog(window: &Window) {
     style_class(&name, "settings-heading");
     area.pack_start(&name, false, false, 0);
 
-    let version = Label::new(Some("Navegador web liviano y seguro para Linux"));
+    let version = Label::new(Some("Navegador web liviano y seguro (Linux/Android)"));
     version.set_halign(Align::Center);
     style_class(&version, "dim");
     area.pack_start(&version, false, false, 0);
+
+    let engine = Label::new(Some("Motor: Nova Motor\nCreado desde cero para optimizar todo a un 100%.\nPowered by Agdala."));
+    engine.set_halign(Align::Center);
+    engine.set_wrap(true);
+    engine.set_justify(gtk::Justification::Center);
+    area.pack_start(&engine, false, false, 4);
+
+    let detail = Label::new(Some("Cómo funciona: Nova usa un broker seguro + renderer aislado por procesos/IPC, con límites de RAM, parseo/renderizado ligero y módulos de red/JS/seguridad (NovaShield) para cargar más rápido y con menos consumo."));
+    detail.set_halign(Align::Center);
+    detail.set_wrap(true);
+    detail.set_justify(gtk::Justification::Center);
+    style_class(&detail, "dim");
+    area.pack_start(&detail, false, false, 4);
 
     let author = Label::new(Some("Este browser fue diseñado por Agdala 2026  🇸🇻"));
     author.set_halign(Align::Center);

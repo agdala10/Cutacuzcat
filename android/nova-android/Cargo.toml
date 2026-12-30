@@ -1,0 +1,16 @@
+[package]
+name = "nova_android"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21"
+nova-common = { path = "../../../nova-engine/crates/nova-common" }
+nova-render = { path = "../../../nova-engine/crates/nova-render" }
+nova-style = { path = "../../../nova-engine/crates/nova-style" }
+nova-layout = { path = "../../../nova-engine/crates/nova-layout" }
+nova-paint = { path = "../../../nova-engine/crates/nova-paint" }
+nova-net = { path = "../../../nova-engine/crates/nova-net" }
