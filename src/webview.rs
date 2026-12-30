@@ -13,6 +13,22 @@ use webkit2gtk::{
 
 use crate::content;
 use crate::model::*;
+use std::sync::{Mutex, OnceLock};
+
+fn shield() -> &'static Mutex<nova_shield::ShieldCore> {
+    static S: OnceLock<Mutex<nova_shield::ShieldCore>> = OnceLock::new();
+    S.get_or_init(|| Mutex::new(nova_shield::ShieldCore::default()))
+}
+fn nova_shield_block(url: &str) -> bool {
+    if let Ok(mut s) = shield().lock() {
+        let d = s.evaluate_url(url);
+        if d.blocked {
+            println!("[NovaShield] {}", d.reason);
+            return true;
+        }
+    }
+    false
+}
 
 // ---------------------------------------------------------------------------
 // Configuracion de WebKit (JavaScript seguro y poca memoria)
@@ -303,6 +319,11 @@ fn connect_tab_webview(
                                     return true;
                                 }
                             }
+                            // NovaShield (3 micro-IA): bloquea ads/video-ads/malware/spyware
+                            if nova_shield_block(&uri) && !action.is_user_gesture() {
+                                decision.ignore();
+                                return true;
+                            }
                         }
                     }
                 }
@@ -325,6 +346,12 @@ fn connect_tab_webview(
                         s.shared.borrow().ad_blocker
                     };
                     if ad_block && !uri.is_empty() && content::is_blocked_ad_url(&uri) {
+                        decision.ignore();
+                        return true;
+                    }
+                    // NovaShield (3 micro-IA)
+                    if !uri.is_empty() && nova_shield_block(&uri) {
+                        // Bloqueo sigiloso: ignorar recurso.
                         decision.ignore();
                         return true;
                     }
