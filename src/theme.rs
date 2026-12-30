@@ -254,6 +254,47 @@ button.icon-button:hover image {{
     opacity: 1.0;
 }}
 
+/* Mejoras UI */
+entry {{
+    min-height: 28px;
+    font-size: 13px;
+}}
+
+.toolbar button.icon-button {{
+    margin: 0 1px;
+}}
+
+.tab.active {{
+    box-shadow: inset 0 2px 0 {accent};
+}}
+
+.bookmarks-bar button {{
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+}}
+
+.bookmarks-bar button:hover {{
+    background-color: {hover};
+}}
+
+menubar, menu, .menu, .context-menu {{
+    background-color: {bar};
+    color: {text};
+    border: 1px solid {border};
+}}
+
+menuitem:hover {{
+    background-color: {hover};
+}}
+
+tooltip {{
+    background-color: {bar2};
+    color: {text};
+    border: 1px solid {border};
+    border-radius: 6px;
+}}
+
 .settings-sidebar {{
     background-color: {bar2};
     border-right: 1px solid {border};

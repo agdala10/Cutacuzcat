@@ -24,20 +24,25 @@ pub fn configure_settings(settings: &Settings, javascript_enabled: bool) {
     settings.set_enable_javascript_markup(javascript_enabled);
     // Necesario para Inspector/Consola/Depurador/etc. (solo se abre desde el menu).
     settings.set_enable_developer_extras(true);
-    settings.set_enable_webgl(false);
-    settings.set_enable_webaudio(false);
-    settings.set_enable_media_stream(false);
+    // WebGL/juegos
+    settings.set_enable_webgl(true);
+    settings.set_enable_webaudio(true);
+    settings.set_enable_media_stream(true);
+    settings.set_enable_media(true);
+    settings.set_enable_mediasource(true);
     settings.set_enable_html5_local_storage(true);
-    settings.set_enable_html5_database(false);
+    settings.set_enable_html5_database(true);
     settings.set_enable_offline_web_application_cache(false);
-    settings.set_enable_page_cache(false);
-    settings.set_enable_dns_prefetching(false);
+    settings.set_enable_page_cache(true);
+    settings.set_enable_dns_prefetching(true);
     settings.set_enable_write_console_messages_to_stdout(false);
-    settings.set_enable_smooth_scrolling(false);
+    settings.set_enable_smooth_scrolling(true);
     settings.set_javascript_can_open_windows_automatically(false);
     settings.set_allow_file_access_from_file_urls(true);
     settings.set_allow_universal_access_from_file_urls(true);
-    settings.set_enable_back_forward_navigation_gestures(false);
+    settings.set_enable_back_forward_navigation_gestures(true);
+    // Aceleración (mejor para WebGL/juegos cuando está disponible)
+    settings.set_hardware_acceleration_policy(webkit2gtk::HardwareAccelerationPolicy::Always);
 }
 
 pub fn configure_context(context: &WebContext, shared: &SharedRef, private: bool) {
